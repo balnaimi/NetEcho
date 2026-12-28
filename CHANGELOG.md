@@ -13,6 +13,8 @@ Every change to the application is released with a new version:
 
 ## [Unreleased]
 
+## [1.1.1] - 2026-12-29
+
 ### Fixed
 
 - Restored the canonical GPL-3.0 text as `LICENSE` so GitHub recognizes the license; the project copyright and GPL-3.0-or-later notice now live in `NOTICE.md`, which is also shipped inside the AppImage.
@@ -67,6 +69,7 @@ Every change to the application is released with a new version:
 - IPC input is validated with Zod schemas; locale loading is limited to whitelisted language files.
 - The default production package excludes development dependencies, source files, tests and local tooling state.
 
-[Unreleased]: https://github.com/balnaimi/NetEcho/compare/v1.1.0...HEAD
+[Unreleased]: https://github.com/balnaimi/NetEcho/compare/v1.1.1...HEAD
 [1.0.0]: https://github.com/balnaimi/NetEcho/releases/tag/v1.0.0
 [1.1.0]: https://github.com/balnaimi/NetEcho/releases/tag/v1.1.0
+[1.1.1]: https://github.com/balnaimi/NetEcho/releases/tag/v1.1.1
