@@ -111,7 +111,7 @@ lines.push(
   '',
   'Copyright (C) 2026 balnaimi <bghub@balnaimi.com>',
   '',
-  'NetEcho is free software: you can redistribute it and/or modify it under the terms of the GNU General Public License as published by the Free Software Foundation, either version 3 of the License, or (at your option) any later version. See [LICENSE](LICENSE) for the full license text.',
+  'NetEcho is free software: you can redistribute it and/or modify it under the terms of the GNU General Public License as published by the Free Software Foundation, either version 3 of the License, or (at your option) any later version. See [NOTICE.md](NOTICE.md) for the project copyright and GPL-3.0-or-later notice and [LICENSE](LICENSE) for the full license text.',
   '',
   'This file lists the third-party components distributed with the NetEcho desktop application and website. The CycloneDX SBOM published with each release lists the complete npm dependency graph, including build tools that are not shipped.',
   '',

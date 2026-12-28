@@ -233,7 +233,7 @@ Created by **balnaimi** — [bghub@balnaimi.com](mailto:bghub@balnaimi.com).
 
 ## License
 
-NetEcho is free software licensed under the [GNU General Public License v3.0 or later](LICENSE) (GPL-3.0-or-later). You may redistribute it and/or modify it under those terms.
+NetEcho is free software licensed under the GNU General Public License v3.0 or later (GPL-3.0-or-later). The project copyright and "or later" notice are in [NOTICE.md](NOTICE.md); the complete license text is in [LICENSE](LICENSE). You may redistribute it and/or modify it under those terms.
 
 Third-party components distributed with the application and website are listed in [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md), including the BSD-2-Clause license for the bundled OUI vendor data. The complete source code is available at [github.com/balnaimi/NetEcho](https://github.com/balnaimi/NetEcho).
 

@@ -19,6 +19,8 @@ extraResources:
     to: oui.json
   - from: LICENSE
     to: LICENSE
+  - from: NOTICE.md
+    to: NOTICE.md
   - from: THIRD_PARTY_NOTICES.md
     to: THIRD_PARTY_NOTICES.md
   - from: build/icon.png

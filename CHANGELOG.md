@@ -13,6 +13,10 @@ Every change to the application is released with a new version:
 
 ## [Unreleased]
 
+### Fixed
+
+- Restored the canonical GPL-3.0 text as `LICENSE` so GitHub recognizes the license; the project copyright and GPL-3.0-or-later notice now live in `NOTICE.md`, which is also shipped inside the AppImage.
+
 ## [1.1.0] - 2026-12-29
 
 ### Added
