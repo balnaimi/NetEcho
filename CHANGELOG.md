@@ -13,6 +13,8 @@ Every change to the application is released with a new version:
 
 ## [Unreleased]
 
+## [1.1.0] - 2026-12-29
+
 ### Added
 
 - Scheduled scans that run while NetEcho is open or minimized, with optional desktop notifications for newly discovered devices.
@@ -61,5 +63,6 @@ Every change to the application is released with a new version:
 - IPC input is validated with Zod schemas; locale loading is limited to whitelisted language files.
 - The default production package excludes development dependencies, source files, tests and local tooling state.
 
-[Unreleased]: https://github.com/balnaimi/NetEcho/compare/v1.0.0...HEAD
+[Unreleased]: https://github.com/balnaimi/NetEcho/compare/v1.1.0...HEAD
 [1.0.0]: https://github.com/balnaimi/NetEcho/releases/tag/v1.0.0
+[1.1.0]: https://github.com/balnaimi/NetEcho/releases/tag/v1.1.0

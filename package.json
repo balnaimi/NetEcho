@@ -1,6 +1,6 @@
 {
   "name": "netecho",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "desktopName": "NetEcho",
   "description": "A focused local network scanner for Linux with IPv6, scheduled scans, local vendor lookup and Wake-on-LAN.",
   "private": true,
