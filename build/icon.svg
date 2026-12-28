@@ -1,0 +1,26 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="1024" height="1024">
+  <defs>
+    <linearGradient id="bg" x1="8" y1="4" x2="56" y2="60" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#173A5A"/>
+      <stop offset="1" stop-color="#07111F"/>
+    </linearGradient>
+    <linearGradient id="signal" x1="18" y1="14" x2="46" y2="52" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#A5FFF1"/>
+      <stop offset="1" stop-color="#5BA8FF"/>
+    </linearGradient>
+    <radialGradient id="glow" cx="0.38" cy="0.38" r="0.75">
+      <stop stop-color="#4FE3D0" stop-opacity="0.23"/>
+      <stop offset="1" stop-color="#4FE3D0" stop-opacity="0"/>
+    </radialGradient>
+  </defs>
+  <rect x="2" y="2" width="60" height="60" rx="17" fill="url(#bg)"/>
+  <rect x="2.75" y="2.75" width="58.5" height="58.5" rx="16.25" fill="none" stroke="#FFFFFF" stroke-opacity="0.1" stroke-width="0.5"/>
+  <circle cx="24" cy="27" r="27" fill="url(#glow)"/>
+  <g fill="none" stroke="url(#signal)" stroke-linecap="round">
+    <path d="M27.029 23.083A12 12 0 0 1 27.029 40.917" stroke-width="3.4"/>
+    <path d="M32.382 17.138A20 20 0 0 1 32.382 46.862" stroke-width="3.2"/>
+    <path d="M37.735 11.193A28 28 0 0 1 37.735 52.807" stroke-width="3"/>
+  </g>
+  <circle cx="19" cy="32" r="4.4" fill="url(#signal)"/>
+  <circle cx="19" cy="32" r="7.8" fill="none" stroke="#8AF7E8" stroke-opacity="0.16" stroke-width="0.7"/>
+</svg>

@@ -1,0 +1,99 @@
+:root {
+  --font-sans:
+    'Manrope Variable', 'Noto Sans Arabic Variable', system-ui, -apple-system, 'Segoe UI',
+    sans-serif;
+  --font-display:
+    'Space Grotesk Variable', 'Manrope Variable', 'Noto Sans Arabic Variable', sans-serif;
+  --font-mono: ui-monospace, 'SFMono-Regular', 'Cascadia Code', 'Roboto Mono', monospace;
+
+  --bg: #eef4fa;
+  --bg-soft: #e6f0f8;
+  --surface: #ffffff;
+  --surface-raised: #f7fbff;
+  --surface-sunken: #edf3fa;
+  --sidebar-bg: rgba(255, 255, 255, 0.86);
+  --border: #d5e2ef;
+  --border-strong: #bccfe2;
+  --text: #081726;
+  --text-muted: #4d6178;
+  --text-soft: #7b8da2;
+  --field: #f6faff;
+
+  --primary: #0a7681;
+  --primary-hover: #075f68;
+  --primary-fg: #ffffff;
+  --primary-soft: #d5f2ef;
+  --primary-grad: linear-gradient(135deg, #0a7a85, #1264ad);
+  --accent: #2563eb;
+  --accent-soft: #e3ecff;
+  --accent-ink: #1d4ed8;
+  --success: #0f7a4a;
+  --success-soft: #dff5e8;
+  --warning: #a15c04;
+  --warning-soft: #fff1d6;
+  --danger: #c73147;
+  --danger-fg: #ffffff;
+  --danger-soft: #fde7eb;
+  --focus: #0c86d9;
+  --selection: #bfe9ec;
+
+  --radius-sm: 10px;
+  --radius: 14px;
+  --radius-lg: 20px;
+  --radius-xl: 26px;
+
+  --shadow-sm: 0 1px 2px rgba(7, 23, 38, 0.04), 0 5px 16px rgba(7, 23, 38, 0.04);
+  --shadow: 0 2px 4px rgba(7, 23, 38, 0.04), 0 18px 48px rgba(15, 60, 95, 0.09);
+  --shadow-lg: 0 28px 80px rgba(3, 20, 38, 0.28);
+
+  --scrollbar: rgba(80, 105, 130, 0.24);
+  --scrollbar-hover: rgba(80, 105, 130, 0.42);
+  --grid-line: rgba(20, 85, 120, 0.08);
+}
+
+[data-theme='dark'] {
+  --bg: #07121f;
+  --bg-soft: #0a1c2e;
+  --surface: #0c1b2d;
+  --surface-raised: #102339;
+  --surface-sunken: #081625;
+  --sidebar-bg: rgba(8, 21, 36, 0.82);
+  --border: #1a324b;
+  --border-strong: #284963;
+  --text: #e9f3ff;
+  --text-muted: #9eb3cb;
+  --text-soft: #7189a2;
+  --field: #0a192b;
+
+  --primary: #4fe3d0;
+  --primary-hover: #7df1e3;
+  --primary-fg: #04282a;
+  --primary-soft: rgba(79, 227, 208, 0.12);
+  --primary-grad: linear-gradient(135deg, #4fe3d0, #66a9ff);
+  --accent: #6aa6ff;
+  --accent-soft: rgba(106, 166, 255, 0.14);
+  --accent-ink: #91bfff;
+  --success: #4ade80;
+  --success-soft: rgba(74, 222, 128, 0.12);
+  --warning: #fbbf24;
+  --warning-soft: rgba(251, 191, 36, 0.12);
+  --danger: #fb7185;
+  --danger-fg: #2a090e;
+  --danger-soft: rgba(251, 113, 133, 0.13);
+  --focus: #7dd3fc;
+  --selection: rgba(79, 227, 208, 0.25);
+
+  --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.24);
+  --shadow: 0 2px 5px rgba(0, 0, 0, 0.24), 0 20px 55px rgba(0, 0, 0, 0.28);
+  --shadow-lg: 0 32px 88px rgba(0, 0, 0, 0.58);
+
+  --scrollbar: rgba(148, 180, 214, 0.18);
+  --scrollbar-hover: rgba(148, 180, 214, 0.34);
+  --grid-line: rgba(134, 247, 231, 0.07);
+}
+
+:lang(ar) {
+  --font-display:
+    'Noto Sans Arabic Variable', 'Space Grotesk Variable', 'Manrope Variable', sans-serif;
+  --font-sans: 'Noto Sans Arabic Variable', 'Manrope Variable', system-ui, sans-serif;
+}

@@ -1,0 +1,8 @@
+blank_issues_enabled: false
+contact_links:
+  - name: Security report
+    url: mailto:bghub@balnaimi.com
+    about: Report a vulnerability privately instead of opening a public issue.
+  - name: NetEcho website
+    url: https://balnaimi.github.io/NetEcho/
+    about: Product overview, download links and the release changelog.

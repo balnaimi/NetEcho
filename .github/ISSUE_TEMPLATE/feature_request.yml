@@ -1,0 +1,55 @@
+name: Feature request
+description: Suggest an improvement for NetEcho.
+labels:
+  - enhancement
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Share the use case first. NetEcho is intentionally local-first and focused; proposals that keep it privacy-respecting and simple are especially welcome.
+
+  - type: textarea
+    id: problem
+    attributes:
+      label: What problem would this solve?
+    validations:
+      required: true
+
+  - type: textarea
+    id: proposal
+    attributes:
+      label: Proposed solution
+      description: Describe the behavior you expect.
+    validations:
+      required: true
+
+  - type: textarea
+    id: alternatives
+    attributes:
+      label: Alternatives considered
+
+  - type: dropdown
+    id: area
+    attributes:
+      label: Area
+      options:
+        - Scanner engine
+        - Desktop interface
+        - Devices and history
+        - Export and data
+        - Localization
+        - Website
+        - Packaging and releases
+        - Other
+    validations:
+      required: true
+
+  - type: checkboxes
+    id: confirmations
+    attributes:
+      label: Checks
+      options:
+        - label: I searched existing issues first.
+          required: true
+        - label: This request does not require collecting scan data in the cloud.
+          required: true

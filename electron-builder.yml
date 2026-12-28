@@ -1,0 +1,38 @@
+appId: com.balnaimi.netecho
+productName: NetEcho
+copyright: Copyright (c) 2026 balnaimi
+directories:
+  buildResources: build
+  output: dist
+toolsets:
+  appimage: '1.0.3'
+files:
+  - out/**
+  - package.json
+  - '!node_modules/**'
+asar: true
+npmRebuild: false
+extraResources:
+  - from: public/locales
+    to: locales
+  - from: build/icon.png
+    to: icon.png
+linux:
+  target:
+    - AppImage
+  syncDesktopName: true
+  category: Network
+  synopsis: Local network scanner
+  description: Discover active devices on a local network through ICMP and TCP service echoes.
+  icon: build/icons
+  executableName: netecho
+  artifactName: NetEcho-${version}.${ext}
+appImage:
+  artifactName: NetEcho-${version}.${ext}
+  category: Network
+  desktop:
+    entry:
+      Name: NetEcho
+      Comment: Local network scanner
+      Categories: Network;Utility;
+      StartupWMClass: NetEcho

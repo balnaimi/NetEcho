@@ -1,0 +1,47 @@
+# Changelog
+
+All notable changes to NetEcho are documented in this file.
+
+The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
+and this project follows [Semantic Versioning](https://semver.org/).
+
+Every change to the application is released with a new version:
+
+- **Major** (`X.0.0`) for breaking changes to stored data, the IPC contract, the supported platform or the product's core behavior.
+- **Minor** (`0.X.0`) for new user-visible features and meaningful improvements.
+- **Patch** (`0.0.X`) for bug fixes, copy changes, documentation, dependencies and small visual polish.
+
+## [Unreleased]
+
+## [1.0.0] - 2026-12-29
+
+### Added
+
+- NetEcho 1.0.0: a new Linux desktop scanner built with Electron 45, React 19 and TypeScript.
+- A redesigned interface with a live radar pulse, scan summary cards, searchable results, pagination and per-device detail dialogs.
+- ICMP and TCP discovery in Fast and Extended modes, with responsive hosts detected when either ping or any probed service port answers.
+- Bounded host concurrency, per-host port concurrency, cancellable probes and batched progress updates.
+- ARP MAC enrichment, optional reverse DNS hostname resolution and local interface detection.
+- A cumulative device ledger, local scan history with result review, and CSV/JSON export plus clipboard copy.
+- External English and Arabic locale files. English is the default; Arabic is loaded at runtime from a separate file and switches the interface to RTL.
+- Light, dark and system themes, persisted language/theme settings and scan defaults.
+- A public GitHub Pages site with the same external locale architecture, product tour, download links, changelog highlights and FAQ.
+- GitHub Releases with changelog-derived notes, an AppImage artifact and SHA-256 checksums.
+- GitHub Actions for continuous integration, Pages deployment, CodeQL analysis and releases, plus a content guard that checks for Arabic outside the locale file, legacy identifiers, private keys and accidental secrets.
+
+### Changed
+
+- NetEcho uses its own identity, storage layout and release process. The previous codebase was not reused; the scanner, interface, website and documentation were rebuilt.
+- Language and settings persistence moved into the Electron main process with schema validation and atomic file writes.
+- Scan results are persisted by the main process when a scan finishes, so history and the device ledger survive navigation and window closure.
+
+### Security
+
+- The renderer runs with context isolation, sandboxing, no Node integration, a restricted CSP and denied browser permissions.
+- The AppImage uses electron-builder's static runtime toolset and does not unconditionally launch Chromium with `--no-sandbox`; its launcher only falls back when user namespaces are unavailable.
+- External navigation is restricted to the project's GitHub repository, its Pages site and its contact email address.
+- IPC input is validated with Zod schemas; locale loading is limited to whitelisted language files.
+- The default production package excludes development dependencies, source files, tests and local tooling state.
+
+[Unreleased]: https://github.com/balnaimi/NetEcho/compare/v1.0.0...HEAD
+[1.0.0]: https://github.com/balnaimi/NetEcho/releases/tag/v1.0.0

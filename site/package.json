@@ -1,0 +1,5 @@
+{
+  "name": "netecho-site",
+  "private": true,
+  "type": "module"
+}

@@ -1,0 +1,34 @@
+# Dependencies and tooling
+node_modules/
+.npm-cache/
+.pnpm-store/
+
+# Credentials and local source mirrors
+.cache/
+.sources/
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+
+# Build and test output
+out/
+dist/
+release/
+site/dist/
+coverage/
+test-results/
+playwright-report/
+playwright-report-app/
+blob-report/
+release-notes.md
+squashfs-root/
+
+# Local tooling state
+.DS_Store
+Thumbs.db
+*.log
+.idea/
+.vscode/*
+!.vscode/extensions.json

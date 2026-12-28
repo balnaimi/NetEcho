@@ -1,0 +1,555 @@
+{
+  "app": {
+    "title": "NetEcho",
+    "tagline": "Every device leaves an echo.",
+    "documentTitle": "NetEcho — Local network scanner"
+  },
+  "language": {
+    "en": "English",
+    "ar": "Arabic",
+    "switch": "Switch language"
+  },
+  "theme": {
+    "system": "System",
+    "light": "Light",
+    "dark": "Dark",
+    "cycle": "Switch theme (current: {{current}})"
+  },
+  "nav": {
+    "primary": "Workspace",
+    "support": "More",
+    "scan": "Scanner",
+    "devices": "Devices",
+    "history": "History",
+    "settings": "Settings",
+    "about": "About"
+  },
+  "topbar": {
+    "private": "Private by design",
+    "scan": {
+      "title": "Network scanner",
+      "subtitle": "Discover active devices across a local IP range."
+    },
+    "devices": {
+      "title": "Known devices",
+      "subtitle": "Every device NetEcho has seen, collected in one place."
+    },
+    "history": {
+      "title": "Scan history",
+      "subtitle": "Completed and stopped scans, saved locally."
+    },
+    "settings": {
+      "title": "Settings",
+      "subtitle": "Tune appearance, scan defaults and updates."
+    },
+    "about": {
+      "title": "About NetEcho",
+      "subtitle": "The idea, the principles and the details."
+    }
+  },
+  "common": {
+    "cancel": "Cancel",
+    "close": "Close",
+    "confirm": "Confirm",
+    "loading": "Loading...",
+    "retry": "Retry",
+    "clearSearch": "Clear search",
+    "skipToContent": "Skip to content",
+    "durationMinutesSeconds": "{{minutes}}m {{seconds}}s",
+    "durationSeconds": "{{seconds}}s"
+  },
+  "status": {
+    "online": "Online",
+    "offline": "Offline"
+  },
+  "method": {
+    "ping": "Ping",
+    "ports": "Ports"
+  },
+  "scan": {
+    "eyebrow": "Local discovery",
+    "title": "Scan your network",
+    "subtitle": "Send a pulse across an IP range and see what answers.",
+    "interface": "Network interface",
+    "interfaceAuto": "Automatic · default route",
+    "interfaceCustom": "Custom range",
+    "interfaceRange": "Interface range:",
+    "from": "From address",
+    "to": "To address",
+    "portMode": "Port mode",
+    "modeFast": "Fast",
+    "modeFastHint": "Core services",
+    "modeFull": "Extended",
+    "modeFullHint": "More services",
+    "hostnames": "Resolve hostnames",
+    "hostnamesHint": "Reverse DNS for responsive devices",
+    "start": "Start scan",
+    "stop": "Stop scan",
+    "stopping": "Stopping...",
+    "scanDefaults": "Scan defaults",
+    "pulseTitle": "Echo pulse",
+    "progress": "{{done}} of {{total}} scanned",
+    "rangeHint": "Up to {{max}} addresses per scan.",
+    "metaTimeout": "Probe timeout {{value}} ms",
+    "metaConcurrency": "{{value}} concurrent hosts",
+    "rangeRequired": "Enter both addresses or choose a network interface.",
+    "statusIdle": "Ready",
+    "statusScanning": "Sweeping",
+    "statusComplete": "Complete",
+    "statusCancelled": "Stopped",
+    "statusError": "Needs attention",
+    "interfaceError": "Network interfaces could not be read.",
+    "noInterface": "No external IPv4 interface found. Enter a custom range.",
+    "noRange": "No range detected",
+    "refreshInterfaces": "Refresh interfaces",
+    "statsLabel": "Scan statistics"
+  },
+  "stats": {
+    "active": "Active devices",
+    "activeHint": "Answered ICMP or TCP",
+    "scanned": "Hosts scanned",
+    "scannedHint": "Completed probes",
+    "ports": "Open ports",
+    "portsHint": "Across active devices",
+    "elapsed": "Elapsed",
+    "elapsedHint": "Time since scan start"
+  },
+  "results": {
+    "title": "Live results",
+    "subtitle": "Responses appear as devices answer.",
+    "filterAll": "All addresses",
+    "filterOnline": "Online only",
+    "filterLabel": "Filter results",
+    "search": "Search IP, hostname, MAC or service",
+    "emptyTitle": "No responses yet",
+    "emptyBody": "Start a scan and the devices that reply will land here.",
+    "noMatches": "No addresses match this view.",
+    "noMatchesBody": "Try another address, service or filter.",
+    "export": "Export",
+    "exportCsv": "Save as CSV",
+    "exportJson": "Save as JSON",
+    "copyCsv": "Copy CSV",
+    "exportEmpty": "There are no online devices to export.",
+    "saved": "Results saved.",
+    "copied": "Results copied to the clipboard.",
+    "copyFailed": "Could not copy the results.",
+    "table": {
+      "device": "Device",
+      "mac": "MAC address",
+      "state": "State",
+      "ports": "Open ports",
+      "methods": "Detected via",
+      "unknown": "Unknown"
+    },
+    "showing": "Showing {{from}}–{{to}} of {{total}}",
+    "previous": "Previous",
+    "next": "Next",
+    "page": "Page {{current}} of {{total}}",
+    "pagination": "Result pages",
+    "view": "Open device details"
+  },
+  "deviceDetails": {
+    "title": "Device details",
+    "address": "IP address",
+    "mac": "MAC address",
+    "hostname": "Hostname",
+    "detected": "Detected via",
+    "ports": "Open services",
+    "noHostname": "No hostname resolved",
+    "noMac": "No MAC address in the ARP cache",
+    "noPorts": "No probed services answered."
+  },
+  "devices": {
+    "sectionTitle": "Known devices",
+    "sectionSubtitle": "Every responsive device from your scans, kept on this computer.",
+    "count": "Known devices",
+    "countHint": "Collected across all scans",
+    "seenToday": "Seen in the last 24 hours",
+    "seenTodayHint": "Recently active",
+    "withServices": "With open services",
+    "withServicesHint": "At least one port answered",
+    "search": "Search devices",
+    "clear": "Clear device list",
+    "clearConfirmTitle": "Clear all devices?",
+    "clearConfirmBody": "This removes the cumulative device list from this computer. Scan history is not affected.",
+    "cleared": "Device list cleared.",
+    "emptyTitle": "No devices yet",
+    "emptyBody": "Run a scan and every responsive device will be kept here.",
+    "startScan": "Open the scanner",
+    "noMatches": "No devices match your search.",
+    "noMatchesBody": "Try a different IP, hostname, MAC or service.",
+    "lastSeen": "Last seen",
+    "firstSeen": "First seen",
+    "openDetails": "Open device details",
+    "loadFailed": "Devices could not be loaded."
+  },
+  "history": {
+    "sectionTitle": "Scan history",
+    "sectionSubtitle": "Completed and stopped scans, saved locally.",
+    "search": "Search by range, date or status",
+    "clear": "Clear history",
+    "clearConfirmTitle": "Clear scan history?",
+    "clearConfirmBody": "This removes every saved scan from this computer. The device list is not affected.",
+    "cleared": "History cleared.",
+    "view": "View results",
+    "delete": "Delete scan",
+    "deleteConfirmTitle": "Delete this scan?",
+    "deleteConfirmBody": "This removes the selected scan from your history.",
+    "deleted": "Scan removed.",
+    "completed": "Completed",
+    "cancelled": "Stopped",
+    "scanned": "Scanned",
+    "found": "Online",
+    "duration": "Duration",
+    "noDevices": "No devices responded in this scan.",
+    "dialogTitle": "Scan results",
+    "dialogEyebrow": "Scan detail",
+    "emptyTitle": "No scans yet",
+    "emptyBody": "Your completed and stopped scans will be saved here.",
+    "noMatches": "No scans match your search.",
+    "noMatchesBody": "Try another range, date or status.",
+    "others": "and {{count}} more",
+    "loadFailed": "History could not be loaded."
+  },
+  "settings": {
+    "appearance": "Appearance",
+    "appearanceHint": "Choose how NetEcho looks on this computer.",
+    "theme": "Theme",
+    "themeHint": "System, light or dark.",
+    "language": "Language",
+    "languageHint": "Both interfaces load from separate locale files.",
+    "scanDefaults": "Scan defaults",
+    "scanDefaultsHint": "Applied to every new scan. Existing results are unchanged.",
+    "timeout": "Probe timeout",
+    "timeoutHint": "How long to wait for a device to answer.",
+    "milliseconds": "ms",
+    "concurrency": "Concurrent hosts",
+    "concurrencyHint": "Higher values finish faster and use more sockets.",
+    "portMode": "Default port mode",
+    "saveScan": "Save scan defaults",
+    "restoreDefaults": "Restore defaults",
+    "saved": "Scan defaults saved.",
+    "restored": "Scan defaults restored.",
+    "data": "Data & privacy",
+    "dataHint": "NetEcho keeps settings, scan history and known devices on this computer. Nothing is sent to a server.",
+    "privacyNote": "Only update checks contact GitHub.",
+    "openData": "Open data folder",
+    "updates": "Updates",
+    "updatesHint": "Check GitHub Releases for a newer version.",
+    "version": "Current version",
+    "checkUpdates": "Check for updates",
+    "checking": "Checking...",
+    "upToDate": "You are on the latest version.",
+    "updateAvailable": "Version {{version}} is available.",
+    "updateFailed": "Could not check for updates.",
+    "download": "Download",
+    "releaseNotes": "Release page",
+    "updateReady": "New release detected"
+  },
+  "errors": {
+    "INVALID_RANGE": "That IP range is not valid.",
+    "RANGE_TOO_LARGE": "This range is too large. Keep it within {{max}} addresses.",
+    "INVALID_REQUEST": "The scan request was not valid.",
+    "SCAN_BUSY": "A scan is already running.",
+    "SCAN_FAILED": "The scan could not be completed.",
+    "UPDATE_CHECK_FAILED": "Could not check for updates.",
+    "SETTINGS_SAVE_FAILED": "Settings could not be saved.",
+    "LOCALE_LOAD_FAILED": "The language file could not be loaded.",
+    "GENERIC": "Something went wrong.",
+    "SAVE_FAILED": "The file could not be saved.",
+    "INVALID_EXTERNAL_URL": "That link is not allowed."
+  },
+  "toast": {
+    "languageChanged": "Language changed.",
+    "scanComplete": "Scan complete.",
+    "scanCancelled": "Scan stopped."
+  },
+  "sidebar": {
+    "localOnly": "Local only",
+    "version": "Version"
+  },
+  "update": {
+    "available": "Update available",
+    "version": "Version {{version}} is ready",
+    "download": "Download",
+    "source": "Release notes",
+    "dismiss": "Dismiss"
+  },
+  "about": {
+    "eyebrow": "About",
+    "description": "NetEcho is a calm, focused scanner for local networks. It sends an echo across an IP range and keeps the devices that answer.",
+    "principles": "Principles",
+    "principlesBody": "Local-first. Private by default. No accounts, no telemetry, and no hidden network traffic.",
+    "principleOne": "Your network data stays on this computer.",
+    "principleTwo": "No accounts, telemetry or hidden background traffic.",
+    "principleThree": "Open source, with a reproducible build for every version.",
+    "details": "Details",
+    "creator": "Creator",
+    "contact": "Contact",
+    "license": "License",
+    "builtWith": "Built with",
+    "madeWith": "Electron, React and TypeScript",
+    "issues": "Report an issue",
+    "repo": "Source code",
+    "website": "Project page",
+    "viewRelease": "Release notes",
+    "localFirst": "Local-first"
+  },
+  "dialogs": {
+    "saveTitle": "Save scan results",
+    "saveButton": "Save",
+    "csvFilter": "CSV document",
+    "jsonFilter": "JSON document"
+  },
+  "site": {
+    "meta": {
+      "title": "NetEcho — Every device leaves an echo.",
+      "description": "NetEcho is a focused local network scanner for Linux. Discover active devices with ICMP and TCP service echoes, keep a clear device inventory, and stay private by default."
+    },
+    "nav": {
+      "label": "Primary navigation",
+      "home": "NetEcho home",
+      "features": "Features",
+      "preview": "Preview",
+      "how": "How it works",
+      "download": "Download",
+      "faq": "FAQ",
+      "menu": "Open menu",
+      "closeMenu": "Close menu",
+      "mobileTitle": "Menu",
+      "mobileDescription": "Links to every NetEcho section.",
+      "github": "NetEcho on GitHub",
+      "skip": "Skip to content",
+      "changelog": "Changelog"
+    },
+    "theme": {
+      "toggle": "Switch theme"
+    },
+    "language": {
+      "switch": "Switch language"
+    },
+    "actions": {
+      "github": "GitHub",
+      "download": "Download for Linux",
+      "source": "Source code",
+      "allReleases": "All releases",
+      "issues": "Report an issue",
+      "license": "MIT License",
+      "security": "Security"
+    },
+    "hero": {
+      "eyebrow": "Local network intelligence",
+      "titleLine1": "Every device",
+      "titleLine2": "leaves an echo.",
+      "subtitle": "NetEcho is a focused desktop scanner for your local network. It hears devices through ICMP and real service ports, then keeps a clear record of what answered.",
+      "primary": "Download v{{version}}",
+      "secondary": "Explore the source",
+      "points": ["Free and open source", "No telemetry", "English and Arabic"],
+      "sceneLabel": "Illustration of a live NetEcho scan finding four devices on a local network.",
+      "scenePreview": "Preview",
+      "sceneTopbar": "echo pulse",
+      "scanComplete": "Scan complete",
+      "sceneRange": "192.168.1.0/24",
+      "hub": "NetEcho",
+      "nodeRouter": "Router",
+      "nodeLaptop": "Studio laptop",
+      "nodeServer": "Media server",
+      "nodePrinter": "Printer",
+      "summaryDevices": "devices answered",
+      "summaryPorts": "ports open",
+      "summaryTime": "elapsed"
+    },
+    "trustLabel": "NetEcho at a glance",
+    "trust": [
+      { "value": "ICMP + TCP", "label": "Discovery layers" },
+      { "value": "37", "label": "Probed services" },
+      { "value": "0", "label": "Telemetry" },
+      { "value": "1", "label": "AppImage" }
+    ],
+    "features": {
+      "eyebrow": "Built for the local network",
+      "title": "Quiet power, visible signal.",
+      "subtitle": "Everything you need to understand what is on your LAN, without turning your desktop into a control tower.",
+      "items": [
+        {
+          "tag": "Discovery",
+          "title": "Answers even without ping",
+          "body": "A device is online if ICMP replies or any common service port answers. Firewalled hosts no longer disappear."
+        },
+        {
+          "tag": "Signal",
+          "title": "Fast and extended modes",
+          "body": "Start with the core services, then widen the net when you want a deeper look."
+        },
+        {
+          "tag": "Inventory",
+          "title": "A device ledger that remembers",
+          "body": "NetEcho keeps a cumulative list of every device it has seen, with MAC addresses, hostnames and ports."
+        },
+        {
+          "tag": "History",
+          "title": "Scans you can revisit",
+          "body": "Completed and interrupted scans stay on your computer. Open them again, export them, or clear them when you are done."
+        },
+        {
+          "tag": "Localization",
+          "title": "Languages are files, not hardcoded",
+          "body": "English is the default. Arabic loads from a separate locale file, so the translation never hides inside the binary."
+        },
+        {
+          "tag": "Privacy",
+          "title": "Private by default",
+          "body": "No accounts, no analytics and no telemetry. Scan data stays on your machine; only update checks contact GitHub."
+        }
+      ]
+    },
+    "preview": {
+      "eyebrow": "Inside the app",
+      "title": "A command center that stays out of the way.",
+      "body": "The scanner, the live pulse, the device ledger and the history live in one calm workspace. The interface stays legible in light and dark, left-to-right and right-to-left.",
+      "bullets": [
+        "Live radar pulse with scan progress",
+        "Ping and port results in one view",
+        "Per-device detail panels",
+        "Dark and light themes"
+      ],
+      "caption": "NetEcho for Linux · desktop preview",
+      "imageAlt": "NetEcho desktop app showing the network scanner with live results"
+    },
+    "how": {
+      "eyebrow": "How it works",
+      "title": "Three steps to a clear network.",
+      "subtitle": "No agents to install, no cloud account, no complicated setup.",
+      "steps": [
+        {
+          "number": "01",
+          "title": "Point at a range",
+          "body": "Choose a network interface or enter a start and end address. NetEcho fills the range for you."
+        },
+        {
+          "number": "02",
+          "title": "Send the echo",
+          "body": "ICMP and TCP probes run in parallel. Responsive devices appear as the pulse moves."
+        },
+        {
+          "number": "03",
+          "title": "Keep what answered",
+          "body": "Review each device, export the results, and let the local ledger remember it for next time."
+        }
+      ]
+    },
+    "download": {
+      "eyebrow": "Download",
+      "title": "One file. Ready when you are.",
+      "body": "NetEcho ships as a single Linux AppImage. Download, make it executable and run it. Your settings and history stay in your user folder.",
+      "button": "Download v{{version}}",
+      "platform": "Linux x64",
+      "format": "AppImage",
+      "file": "NetEcho-{{version}}.AppImage",
+      "commandLabel": "Run from a terminal",
+      "command": "chmod +x NetEcho-{{version}}.AppImage\n./NetEcho-{{version}}.AppImage",
+      "requirements": [
+        "64-bit Linux desktop",
+        "FUSE for AppImage",
+        "No root privileges required"
+      ],
+      "checksumLabel": "Verify the download",
+      "allReleases": "All releases"
+    },
+    "release": {
+      "eyebrow": "Changelog",
+      "versionLabel": "Currently shipping",
+      "title": "Version {{version}}, rebuilt from the ground up.",
+      "body": "The first NetEcho release is a full rewrite: a new interface, a new engine, external locale files, and a release built for the long run.",
+      "highlights": [
+        "New desktop interface with English as the default language",
+        "External locale files for English and Arabic",
+        "Safer scan engine with batched progress and cancellation",
+        "GitHub Pages site, automated checks and changelog releases"
+      ],
+      "link": "Read the changelog on GitHub",
+      "tag": "Release v{{version}}"
+    },
+    "faq": {
+      "eyebrow": "Questions",
+      "title": "Before you scan.",
+      "items": [
+        {
+          "question": "Does NetEcho send my scan results anywhere?",
+          "answer": "No. Scan results, history and the device ledger stay in your local user data folder. Only update checks make a request to GitHub, and those send no scan data."
+        },
+        {
+          "question": "Why does it find devices that do not answer ping?",
+          "answer": "NetEcho also probes common TCP service ports. A host that blocks ICMP but exposes SSH, HTTP or another probed service still appears as online."
+        },
+        {
+          "question": "Do I need root privileges?",
+          "answer": "No. NetEcho uses the system ping command when available and ordinary TCP connections. Some systems may need the ping utility installed separately."
+        },
+        {
+          "question": "Which systems are supported?",
+          "answer": "The current release targets 64-bit Linux and ships as an AppImage. Windows and macOS builds are not part of this release."
+        },
+        {
+          "question": "How does the Arabic interface work?",
+          "answer": "English and Arabic are separate locale files. The interface reads the selected file at runtime, so the Arabic strings are never hardcoded in the application bundle."
+        },
+        {
+          "question": "Is NetEcho open source?",
+          "answer": "Yes. The source code, issues and release history are public on GitHub under the MIT License."
+        }
+      ]
+    },
+    "footer": {
+      "blurb": "A focused local network scanner for Linux. Local-first, private by default, and open source.",
+      "product": "Product",
+      "project": "Project",
+      "contact": "Contact",
+      "copyright": "© 2026 balnaimi. NetEcho is open source under the MIT License.",
+      "built": "Built with Electron, React and TypeScript.",
+      "version": "Version {{version}}"
+    },
+    "loading": {
+      "errorBody": "The page could not read its locale file. Please refresh and try again."
+    }
+  },
+  "services": {
+    "21": "FTP",
+    "22": "SSH",
+    "23": "Telnet",
+    "25": "SMTP",
+    "53": "DNS",
+    "80": "HTTP",
+    "110": "POP3",
+    "111": "RPC",
+    "135": "RPC (Windows)",
+    "139": "NetBIOS",
+    "143": "IMAP",
+    "161": "SNMP",
+    "443": "HTTPS",
+    "445": "SMB",
+    "548": "AFP",
+    "554": "RTSP",
+    "993": "IMAPS",
+    "995": "POP3S",
+    "1433": "MSSQL",
+    "1521": "Oracle",
+    "2049": "NFS",
+    "2222": "SSH (alt)",
+    "3306": "MySQL",
+    "3389": "RDP",
+    "5000": "HTTP (alt)",
+    "5432": "PostgreSQL",
+    "5900": "VNC",
+    "6379": "Redis",
+    "8000": "HTTP (alt)",
+    "8080": "HTTP (alt)",
+    "8443": "HTTPS (alt)",
+    "9090": "Web (alt)",
+    "9200": "Elasticsearch",
+    "10000": "Webmin",
+    "27017": "MongoDB",
+    "32400": "Plex",
+    "62078": "Apple (lockd)"
+  }
+}
