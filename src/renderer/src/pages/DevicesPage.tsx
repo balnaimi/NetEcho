@@ -2,7 +2,7 @@ import { Activity, Clock3, LoaderCircle, MonitorSmartphone, SearchX, Trash2 } fr
 import { useEffect, useMemo, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { toast } from 'sonner'
-import type { Device } from '../../../shared/types'
+import type { Device, DeviceMetadataRequest } from '../../../shared/types'
 import { Button } from '../components/Button'
 import { ConfirmDialog } from '../components/ConfirmDialog'
 import { DeviceDetailsDialog } from '../components/DeviceDetailsDialog'
@@ -24,6 +24,9 @@ function deviceMatches(device: Device, query: string): boolean {
     device.ip,
     device.hostname,
     device.mac,
+    device.vendor,
+    device.label,
+    device.notes,
     ...device.openPorts.flatMap((entry) => [String(entry.port), entry.service])
   ]
     .join(' ')
@@ -44,6 +47,7 @@ export function DevicesPage({ onOpenScanner }: { onOpenScanner: () => void }): R
   const [page, setPage] = useState(1)
   const [details, setDetails] = useState<Device | null>(null)
   const [clearOpen, setClearOpen] = useState(false)
+  const [waking, setWaking] = useState(false)
 
   useEffect(() => {
     let active = true
@@ -52,6 +56,9 @@ export function DevicesPage({ onOpenScanner }: { onOpenScanner: () => void }): R
         const data = await window.api.devicesList()
         if (!active) return
         setDevices(data)
+        setDetails((current) =>
+          current ? (data.find((device) => device.ip === current.ip) ?? null) : null
+        )
         setLoadError(false)
         setNow(new Date().getTime())
       } catch {
@@ -87,10 +94,53 @@ export function DevicesPage({ onOpenScanner }: { onOpenScanner: () => void }): R
     try {
       await window.api.devicesClear()
       setDevices([])
+      setDetails(null)
+      setWaking(false)
       bumpDataRevision()
       toast.success(t('devices.cleared'))
     } catch {
       toast.error(t('errors.GENERIC'))
+    }
+  }
+
+  const saveMetadata = async (request: DeviceMetadataRequest): Promise<void> => {
+    try {
+      const result = await window.api.updateDeviceMetadata(request)
+      if (!result.ok) {
+        toast.error(
+          result.code === 'NOT_FOUND' ? t('errors.NOT_FOUND') : t('errors.INVALID_REQUEST')
+        )
+        return
+      }
+      setDevices(result.devices)
+      setDetails(result.devices.find((device) => device.ip === request.ip) ?? null)
+      bumpDataRevision()
+      toast.success(t('deviceDetails.metadataSaved'))
+    } catch {
+      toast.error(t('errors.GENERIC'))
+    }
+  }
+
+  const wakeDevice = async (): Promise<void> => {
+    if (!details || waking) return
+    setWaking(true)
+    try {
+      const result = await window.api.wakeDevice(details.ip)
+      if (result.ok) {
+        toast.success(t('deviceDetails.wakeSent'))
+      } else if (result.code === 'NO_MAC') {
+        toast.error(t('errors.NO_MAC'))
+      } else if (result.code === 'NOT_FOUND') {
+        toast.error(t('errors.NOT_FOUND'))
+      } else if (result.code === 'INVALID_REQUEST') {
+        toast.error(t('errors.INVALID_REQUEST'))
+      } else {
+        toast.error(t('errors.SEND_FAILED'))
+      }
+    } catch {
+      toast.error(t('errors.SEND_FAILED'))
+    } finally {
+      setWaking(false)
     }
   }
 
@@ -208,9 +258,13 @@ export function DevicesPage({ onOpenScanner }: { onOpenScanner: () => void }): R
                           onClick={() => setDetails(device)}
                           title={t('devices.openDetails')}
                         >
-                          {device.ip}
+                          {device.label || device.ip}
                         </button>
-                        <div className="row-secondary">{device.hostname || '—'}</div>
+                        <div className="row-secondary">
+                          {[device.label ? device.ip : null, device.hostname, device.vendor]
+                            .filter(Boolean)
+                            .join(' · ') || '—'}
+                        </div>
                       </td>
                       <td className="mono">{device.mac || '—'}</td>
                       <td>
@@ -242,6 +296,9 @@ export function DevicesPage({ onOpenScanner }: { onOpenScanner: () => void }): R
         onOpenChange={(open) => {
           if (!open) setDetails(null)
         }}
+        onSaveMetadata={saveMetadata}
+        onWake={() => void wakeDevice()}
+        waking={waking}
       />
       <ConfirmDialog
         open={clearOpen}

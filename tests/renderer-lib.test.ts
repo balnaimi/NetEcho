@@ -2,12 +2,13 @@ import type { TFunction } from 'i18next'
 import { describe, expect, it } from 'vitest'
 import type { ScanResult } from '../src/shared/types'
 import {
+  compareIpAddresses,
   formatClock,
   formatDate,
   formatDateTime,
   formatDuration,
+  formatInterval,
   formatNumber,
-  ipRank,
   matchesResult,
   resultMethods
 } from '../src/renderer/src/lib/format'
@@ -19,6 +20,7 @@ const result: ScanResult = {
   ping: true,
   hostname: 'Workstation "A"',
   mac: 'AA:BB:CC:DD:EE:FF',
+  vendor: 'Acme Devices',
   openPorts: [
     { port: 22, service: 'SSH' },
     { port: 443, service: 'HTTPS' }
@@ -47,16 +49,25 @@ describe('display formatting', () => {
     expect(resultMethods(result)).toEqual(['ping', 'ports'])
     expect(resultMethods({ ...result, ping: false })).toEqual(['ports'])
     expect(resultMethods({ ...result, ping: false, openPorts: [] })).toEqual([])
-    expect(ipRank('192.168.1.10')).toBeLessThan(ipRank('192.168.1.20'))
-    expect(ipRank('10.0.0.2')).toBeLessThan(ipRank('192.168.0.1'))
+    expect(compareIpAddresses('192.168.1.10', '192.168.1.20')).toBeLessThan(0)
+    expect(compareIpAddresses('10.0.0.2', '192.168.0.1')).toBeLessThan(0)
+    expect(compareIpAddresses('2001:db8::2', '2001:db8::10')).toBeLessThan(0)
+    expect(compareIpAddresses('192.168.1.1', '2001:db8::1')).toBeLessThan(0)
   })
 
-  it('searches addresses, names, hardware addresses and services', () => {
+  it('formats schedule intervals with localized units', () => {
+    expect(formatInterval(60, 'en')).toContain('hour')
+    expect(formatInterval(15, 'en')).toContain('minute')
+    expect(formatInterval(1440, 'en')).toContain('24')
+  })
+
+  it('searches addresses, names, vendors, hardware addresses and services', () => {
     expect(matchesResult(result, '')).toBe(true)
     expect(matchesResult(result, 'workstation')).toBe(true)
     expect(matchesResult(result, 'aa:bb')).toBe(true)
     expect(matchesResult(result, '443')).toBe(true)
     expect(matchesResult(result, 'https')).toBe(true)
+    expect(matchesResult(result, 'acme')).toBe(true)
     expect(matchesResult(result, 'printer')).toBe(false)
   })
 })
@@ -65,9 +76,10 @@ describe('result exports', () => {
   it('writes escaped CSV with the expected columns', () => {
     const csv = resultsToCsv([result])
     const [header, row] = csv.split('\n')
-    expect(header).toBe('ip,hostname,mac,ping,open_ports,services')
+    expect(header).toBe('ip,hostname,mac,vendor,ping,open_ports,services')
     expect(row).toContain('192.168.1.10')
     expect(row).toContain('"Workstation ""A"""')
+    expect(row).toContain('"Acme Devices"')
     expect(row).toContain('"22 443"')
     expect(row).toContain('"SSH HTTPS"')
   })

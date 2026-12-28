@@ -2,13 +2,13 @@
   <img src="public/logo-mark.svg" alt="NetEcho logo" width="76" />
   <h1>NetEcho</h1>
   <p><strong>Every device leaves an echo.</strong></p>
-  <p>A calm, focused local network scanner for Linux.</p>
+  <p>A calm, focused local network scanner for Linux with IPv6, scheduled scans and a built-in guide.</p>
 
   <p>
     <a href="https://github.com/balnaimi/NetEcho/actions/workflows/ci.yml"><img src="https://github.com/balnaimi/NetEcho/actions/workflows/ci.yml/badge.svg" alt="CI status" /></a>
     <a href="https://github.com/balnaimi/NetEcho/actions/workflows/pages.yml"><img src="https://github.com/balnaimi/NetEcho/actions/workflows/pages.yml/badge.svg" alt="Pages status" /></a>
     <a href="https://github.com/balnaimi/NetEcho/releases"><img src="https://img.shields.io/github/v/release/balnaimi/NetEcho?display_name=tag" alt="Latest release" /></a>
-    <a href="LICENSE"><img src="https://img.shields.io/badge/license-MIT-2dd4bf.svg" alt="MIT License" /></a>
+    <a href="LICENSE"><img src="https://img.shields.io/badge/license-GPL--3.0--or--later-2dd4bf.svg" alt="GPL-3.0-or-later License" /></a>
   </p>
 
   <p>
@@ -39,12 +39,19 @@ NetEcho is local-first. It has no accounts, analytics or telemetry. The only net
 - **Fast and Extended modes** — start with the services most likely to answer, or widen the probe list.
 - **Bounded concurrency** — host and port probes run in parallel without opening an unbounded number of sockets.
 - **Cancellation and batching** — stop a long scan promptly and receive results in progress batches.
-- **Device enrichment** — ARP MAC addresses and optional reverse DNS hostnames.
+- **Device enrichment** — ARP and IPv6 neighbor-table MAC addresses, local vendor lookup and optional reverse DNS hostnames.
+- **IPv6 support** — scan global and unique-local IPv6 ranges with IPv6-aware validation, sorting and neighbor-table MAC enrichment.
+- **Scheduled scans** — repeat a scan at a chosen interval and request a desktop notification when a new address answers.
+- **Local vendor lookup** — identify manufacturers from a bundled OUI database without sending lookups anywhere.
+- **Device labels and notes** — give devices names and context that you can search later.
+- **Wake-on-LAN** — send a magic packet to a known device that supports network wake.
 - **Live results** — search, filter, paginate and open a detail panel for any address.
 - **A device ledger** — a cumulative, searchable list of every device NetEcho has seen.
 - **Scan history** — completed and interrupted scans stay on the machine and can be reviewed or removed.
 - **CSV and JSON export** — save a file through the native dialog or copy CSV to the clipboard.
 - **External localization** — English is the default. Arabic is loaded at runtime from `public/locales/ar.json` and switches the interface to RTL.
+- **A built-in user guide** — an English and Arabic guide inside the app covers scanning, IPv6 limits, labels, Wake-on-LAN, schedules and release verification.
+- **Verifiable releases** — every release publishes SHA-256 checksums, a CycloneDX SBOM and GitHub build provenance attestations.
 - **Light, dark and system themes** — persisted in the main process.
 - **A public website** — GitHub Pages with product tour, download links, changelog highlights, FAQ, dark/light themes and an English/Arabic switch.
 
@@ -56,7 +63,7 @@ NetEcho is local-first. It has no accounts, analytics or telemetry. The only net
 
 The current release is a Linux AppImage:
 
-1. Open [Releases](https://github.com/balnaimi/NetEcho/releases) and download the latest `NetEcho-<version>.AppImage`.
+1. Open [Releases](https://github.com/balnaimi/NetEcho/releases) and download the latest `NetEcho-<version>.AppImage`, `SHA256SUMS.txt` and `sbom.cdx.json`.
 2. Make it executable and run it:
 
    ```bash
@@ -64,7 +71,19 @@ The current release is a Linux AppImage:
    ./NetEcho-*.AppImage
    ```
 
-3. Verify the download with the `SHA256SUMS.txt` asset from the same release.
+3. Verify the AppImage checksum:
+
+   ```bash
+   sha256sum -c SHA256SUMS.txt
+   ```
+
+4. Verify GitHub build provenance (requires the GitHub CLI):
+
+   ```bash
+   gh attestation verify NetEcho-*.AppImage --repo balnaimi/NetEcho
+   ```
+
+Every release workflow generates the SBOM with CycloneDX, publishes the three assets together and attests the AppImage, checksum file and SBOM. The attestation uses GitHub's OIDC/Sigstore build provenance; it is not a detached GPG signature.
 
 Requirements: a 64-bit Linux desktop and FUSE for AppImage. NetEcho does not require root privileges.
 
@@ -79,7 +98,23 @@ Each host runs a ping and a bounded set of TCP probes. The probes use the OS `pi
 | Fast     | 12 core services                                                                    |
 | Extended | 37 services across remote access, web, file sharing, databases and device protocols |
 
+The renderer receives external IPv4 interfaces and non-link-local IPv6 interfaces. IPv6 CIDR ranges are only exposed when they contain at most 65,536 addresses; link-local `fe80::/10` interfaces and scope IDs are not scanned. IPv4 results use the ARP table for MAC addresses, while IPv6 results use the Linux neighbor table.
+
 The scan engine caps the total range at 65,536 addresses, defaults to 48 concurrent hosts and a 700 ms probe timeout, and writes settings, history and the device ledger under Electron's local user-data folder. Writes are atomic.
+
+## Scheduling, IPv6 and Wake-on-LAN
+
+- **Scheduled scans** run inside the desktop app. NetEcho must stay open or minimized; there is no tray icon, autostart entry or background service. If a manual scan is already running when the schedule fires, that scheduled run is skipped and the next interval starts after it.
+- **New-device notifications** use the desktop notification system. They appear only when the setting is enabled and a scheduled scan finds an address that is not already in the device ledger.
+- **IPv6** supports global and unique-local addresses. Link-local `fe80::/10` interfaces and zone IDs are not scanned. The scan limit is 65,536 addresses per range, so a `/64` does not auto-fill; enter a range within `/112` or a narrower prefix.
+- **Vendor lookup** uses the bundled IEEE OUI database (`oui-data`) and never makes a network request. A device without a known MAC address shows no manufacturer.
+- **Wake-on-LAN** sends a standard magic packet over UDP port 9 to the local broadcast addresses. It requires a known MAC address, a device that supports network wake, and a layer-2 network path; routers, client isolation and some Wi-Fi networks block the packet.
+
+## User guide
+
+The desktop app includes a bilingual guide, available from the More section of the sidebar or the book icon in the top bar. It walks through scan ranges and modes, IPv6 limits, labels, vendor lookup, Wake-on-LAN, schedules and notification behavior, privacy and release verification.
+
+![NetEcho user guide](public/screenshots/app-guide.webp)
 
 ## Interface languages
 
@@ -89,6 +124,7 @@ Localization is intentionally file-based:
 - [`public/locales/ar.json`](public/locales/ar.json) contains the Arabic interface.
 - The desktop app loads the selected file at runtime from `resources/locales` in the packaged application (outside `app.asar`).
 - The website loads the same files from `/locales` and defaults to English.
+- The in-app guide and desktop-notification copy are part of the same locale files.
 - No Arabic text is compiled into the JavaScript bundles, CSS, HTML, workflows or documentation. The content guard in `npm run check:content` enforces this.
 - The first launch is always English. A saved user preference is honored on later launches.
 
@@ -103,6 +139,9 @@ To add another language, add a locale file with the same key shape and extend th
 - Browser permission requests are denied.
 - A strict CSP is injected into production builds.
 - Update checks use only the public GitHub Releases API and send no scan data.
+- Vendor lookup uses the bundled OUI database and makes no network request.
+- Wake-on-LAN transmits a standard magic packet to local broadcast addresses only when you press the button.
+- Scheduled scans and new-device notifications operate locally inside the running app.
 - The content guard rejects unexpected email addresses, stale identifiers, private keys and common token formats in visible files.
 - Dependabot, CodeQL, secret scanning and push protection are enabled for the repository.
 
@@ -130,6 +169,8 @@ npm run test:e2e     # Playwright browser tests for the website
 npm run test:e2e:app # Electron integration test (needs a display or xvfb-run)
 npm run smoke        # built app + headless Electron startup check
 npm run assets       # regenerate icons from build/icon.svg
+npm run notices      # regenerate THIRD_PARTY_NOTICES.md from bundled packages
+npm run sbom         # generate dist/sbom.cdx.json from the lockfile
 ```
 
 For the headless smoke test in a container, run `xvfb-run -a npm run smoke:ci` after building.
@@ -138,15 +179,15 @@ For the headless smoke test in a container, run `xvfb-run -a npm run smoke:ci` a
 
 ```text
 src/
-  main/        Electron main process, scanner, storage, updates, security
+  main/        Electron main process, scan service, scheduler, OUI lookup, Wake-on-LAN, storage, updates, security
   preload/     contextBridge API exposed to the renderer
-  shared/      shared types, constants and Zod schemas
+  shared/      shared types, constants, IPv4/IPv6 helpers and Zod schemas
   renderer/    React 19 interface
 site/          Vite + React product website
 public/
   locales/     external English and Arabic locale files
   screenshots/ website and README images
-scripts/       content guard, asset generation and release tooling
+scripts/       content guard, asset, notice and SBOM release tooling
 tests/         Vitest unit tests and Playwright website tests
 build/         application icon source and generated icon sizes
 .github/       CI, Pages, CodeQL, release and repository templates
@@ -156,9 +197,9 @@ See [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) for the detailed design.
 
 ## Testing and quality
 
-The test suite covers IP/CIDR math, concurrency helpers, local socket and ping behavior, scanning result shapes, cancellation, port lists, device merging, history limits, settings persistence, schema validation, external URL policy, update parsing, locale parity, translation-key coverage, export formatting and saved scan forms. The Playwright suite verifies the site's English default, external Arabic load, RTL layout, theme switch, mobile menu and horizontal overflow.
+The test suite covers IPv4/IPv6 math and CIDR handling, concurrency helpers, local sockets and ping, scanning result shapes, cancellation, port lists, device merging, history limits, local OUI lookup, Wake-on-LAN packets, scan outcome persistence, scheduled scan timing and notifications, settings and device schema migration, external URL policy, update parsing, locale parity, translation-key coverage, export formatting and saved scan forms. The website Playwright suite verifies the English default, external Arabic load, RTL layout, theme switch, mobile menu, horizontal overflow, SBOM and license links. The Electron Playwright suite verifies startup, language switching, a localhost scan, device labels and notes, schedule settings, guide navigation and local records.
 
-CI runs linting, formatting, four TypeScript projects, Vitest with coverage thresholds, the content guard, a production build, Electron smoke, browser tests and a high-severity dependency audit. Release tags rerun the checks and browser tests before packaging.
+CI runs linting, formatting, four TypeScript projects, Vitest with coverage thresholds, the content guard, a production build, SBOM generation, Electron smoke, browser and Electron integration tests, plus a high-severity dependency audit. Release tags rerun the checks and browser tests before packaging, SBOM generation, build-provenance attestation and publication.
 
 ## Versioning and releases
 
@@ -176,7 +217,7 @@ npm run release:minor
 npm run release:major
 ```
 
-The release script moves the Unreleased notes into a dated section, updates `package.json` and `package-lock.json`, commits, tags, and pushes. The **Release** workflow then builds the AppImage, extracts the tag's changelog section, publishes a GitHub Release with checksums and attaches the artifact. Use `npm run release:minor -- --dry-run` to preview without changing files.
+The release script moves the Unreleased notes into a dated section, updates `package.json` and `package-lock.json`, commits, tags, and pushes. The **Release** workflow then builds the AppImage, extracts the tag's changelog section, creates checksums and the CycloneDX SBOM, attests the release assets with GitHub build provenance, and publishes a GitHub Release with all three files. Use `npm run release:minor -- --dry-run` to preview without changing files.
 
 ## Website
 
@@ -192,4 +233,8 @@ Created by **balnaimi** — [bghub@balnaimi.com](mailto:bghub@balnaimi.com).
 
 ## License
 
-[MIT](LICENSE) © 2026 balnaimi.
+NetEcho is free software licensed under the [GNU General Public License v3.0 or later](LICENSE) (GPL-3.0-or-later). You may redistribute it and/or modify it under those terms.
+
+Third-party components distributed with the application and website are listed in [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md), including the BSD-2-Clause license for the bundled OUI vendor data. The complete source code is available at [github.com/balnaimi/NetEcho](https://github.com/balnaimi/NetEcho).
+
+© 2026 balnaimi.

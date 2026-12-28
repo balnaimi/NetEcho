@@ -1,21 +1,32 @@
 import net from 'node:net'
-import { describe, expect, it } from 'vitest'
+import os, { type NetworkInterfaceInfo } from 'node:os'
+import { describe, expect, it, vi } from 'vitest'
 import {
+  addressFamily,
   cidrToRange,
   DEFAULT_CONCURRENCY,
   detectDefaultInterface,
+  enrichWithHostnames,
+  enrichWithIpv6Neighbors,
   enrichWithMac,
   intToIp,
+  intToIpv6,
   ipToInt,
+  ipv6ToBigInt,
   isPortOpen,
+  isLinkLocalIPv6,
   isValidIPv4,
+  isValidIPv6,
   listInterfaces,
   mapWithConcurrency,
   maskToCidr,
   MAX_RANGE_SIZE,
   normalizeRange,
+  parseNeighborTable,
   ping,
   rangeIterator,
+  readIpv6NeighborTable,
+  runCommand,
   scanHost,
   scanRange
 } from '../src/main/scanner'
@@ -54,6 +65,7 @@ describe('range handling', () => {
     expect(range?.start).toBe('192.168.1.1')
     expect(range?.end).toBe('192.168.1.254')
     expect(range?.count).toBe(254)
+    expect(range?.family).toBe('ipv4')
   })
 
   it('keeps both addresses for point-to-point and host subnets', () => {
@@ -74,7 +86,8 @@ describe('range handling', () => {
     expect(normalizeRange('10.0.0.10', '10.0.0.5')).toEqual({
       from: '10.0.0.5',
       to: '10.0.0.10',
-      count: 6
+      count: 6,
+      family: 'ipv4'
     })
     expect(() => normalizeRange('10.0.0.1', 'nope')).toThrow('INVALID_RANGE')
   })
@@ -121,13 +134,103 @@ describe('concurrency helpers', () => {
   })
 })
 
+describe('IPv6 utilities', () => {
+  it('parses, validates and compresses IPv6 addresses', () => {
+    expect(ipv6ToBigInt('::')).toBe(0n)
+    expect(ipv6ToBigInt('::1')).toBe(1n)
+    expect(ipv6ToBigInt('[2001:db8::1]')).toBe(0x2001_0db8_0000_0000_0000_0000_0000_0001n)
+    expect(ipv6ToBigInt('::ffff:192.168.1.1')).not.toBeNull()
+    expect(intToIpv6(0n)).toBe('::')
+    expect(intToIpv6(1n)).toBe('::1')
+    expect(intToIpv6(0x2001_0db8_0000_0000_0000_0000_0000_0001n)).toBe('2001:db8::1')
+    expect(intToIpv6(0xffff_ffff_ffff_ffff_ffff_ffff_ffff_ffffn)).toBe(
+      'ffff:ffff:ffff:ffff:ffff:ffff:ffff:ffff'
+    )
+    expect(intToIpv6(-1n)).toBe('')
+    expect(addressFamily('::1')).toBe('ipv6')
+    expect(addressFamily('127.0.0.1')).toBe('ipv4')
+    expect(isLinkLocalIPv6('fe80::1')).toBe(true)
+    expect(isLinkLocalIPv6('fe90::1')).toBe(true)
+    expect(isLinkLocalIPv6('febf::1')).toBe(true)
+    expect(isLinkLocalIPv6('fec0::1')).toBe(false)
+    expect(isLinkLocalIPv6('2001:db8::1')).toBe(false)
+    expect(isLinkLocalIPv6('nope')).toBe(false)
+    for (const value of ['2001:db8:::1', '::1%eth0', '1:2:3:4:5:6:7:8:9', '192.168.1.1', '']) {
+      expect(isValidIPv6(value), value).toBe(false)
+    }
+    expect(isValidIPv6('2001:db8::1')).toBe(true)
+  })
+
+  it('normalizes IPv6 ranges and enforces the scan limit', () => {
+    expect(normalizeRange('2001:db8::10', '2001:db8::5')).toEqual({
+      from: '2001:db8::5',
+      to: '2001:db8::10',
+      count: 12,
+      family: 'ipv6'
+    })
+    expect(() => normalizeRange('192.168.1.1', '2001:db8::1')).toThrow('FAMILY_MISMATCH')
+    expect(() => normalizeRange('2001:db8::', '2001:db8::ffff:ffff:ffff:ffff')).toThrow(
+      'RANGE_TOO_LARGE'
+    )
+    expect(Array.from(rangeIterator('2001:db8::', '2001:db8::2'))).toEqual([
+      '2001:db8::',
+      '2001:db8::1',
+      '2001:db8::2'
+    ])
+  })
+
+  it('derives IPv6 subnet ranges within the scan limit', () => {
+    expect(cidrToRange('2001:db8::/64')).toBeNull()
+    expect(cidrToRange('2001:db8::/126')).toMatchObject({
+      start: '2001:db8::',
+      end: '2001:db8::3',
+      count: 4,
+      family: 'ipv6',
+      cidr: '2001:db8::/126'
+    })
+    expect(cidrToRange('2001:db8::1/128')).toMatchObject({
+      network: '2001:db8::1',
+      broadcast: '2001:db8::1',
+      count: 1,
+      family: 'ipv6'
+    })
+  })
+
+  it('reads MAC addresses from an IPv6 neighbor table', () => {
+    const table = parseNeighborTable(
+      [
+        '2001:db8::1 dev eth0 lladdr AA:BB:CC:DD:EE:FF REACHABLE',
+        'fe80::2 dev eth0 lladdr 10:20:30:40:50:60 STALE',
+        '2001:db8::3 dev eth0 FAILED'
+      ].join('\n')
+    )
+    expect(table.get('2001:db8::1')).toBe('AA:BB:CC:DD:EE:FF')
+    expect(table.get('fe80::2')).toBe('10:20:30:40:50:60')
+    expect(table.has('2001:db8::3')).toBe(false)
+  })
+
+  it('runs helper commands and enriches IPv6 neighbors', async () => {
+    const success = await runCommand(process.execPath, ['-e', 'process.stdout.write("neighbor")'])
+    expect(success).toBe('neighbor')
+    expect(await runCommand(process.execPath, ['-e', 'process.exit(1)'])).toBe('')
+    expect(await readIpv6NeighborTable()).toBeInstanceOf(Map)
+    const results = [{ ip: '::1', up: true, ping: true, openPorts: [] }]
+    await expect(enrichWithIpv6Neighbors(results)).resolves.toBe(results)
+  })
+})
+
 describe('local interfaces', () => {
-  it('returns usable IPv4 interface descriptors', () => {
+  it('returns usable interface descriptors', () => {
     const interfaces = listInterfaces()
     expect(Array.isArray(interfaces)).toBe(true)
     for (const entry of interfaces) {
       expect(entry.name.length).toBeGreaterThan(0)
-      expect(entry.address.split('.').length).toBe(4)
+      if (entry.family === 'ipv4') {
+        expect(entry.address.split('.').length).toBe(4)
+      } else {
+        expect(isValidIPv6(entry.address)).toBe(true)
+        expect(entry.address.toLowerCase().startsWith('fe80:')).toBe(false)
+      }
       if (entry.range) expect(entry.range.count).toBeGreaterThan(0)
     }
   })
@@ -135,8 +238,78 @@ describe('local interfaces', () => {
   it('detects a default interface without throwing', () => {
     const entry = detectDefaultInterface()
     if (entry) {
-      expect(entry.address).toMatch(/^\d{1,3}(\.\d{1,3}){3}$/)
+      if (entry.family === 'ipv4') {
+        expect(entry.address).toMatch(/^\d{1,3}(\.\d{1,3}){3}$/)
+      } else {
+        expect(isValidIPv6(entry.address)).toBe(true)
+      }
       expect(entry.name.length).toBeGreaterThan(0)
+    }
+  })
+
+  it('skips internal and link-local addresses and exposes IPv6 range limits', () => {
+    const address = (
+      entry: Partial<NetworkInterfaceInfo> & Pick<NetworkInterfaceInfo, 'address' | 'family'>
+    ): NetworkInterfaceInfo => ({
+      netmask: '255.255.255.0',
+      mac: 'aa:bb:cc:dd:ee:ff',
+      internal: false,
+      cidr: null,
+      scopeid: 0,
+      ...entry
+    })
+    const spy = vi.spyOn(os, 'networkInterfaces').mockReturnValue({
+      eth0: [
+        address({
+          address: '192.168.1.5',
+          family: 'IPv4',
+          cidr: '192.168.1.5/24'
+        }),
+        address({
+          address: '2001:db8::5',
+          family: 'IPv6',
+          cidr: '2001:db8::5/64'
+        }),
+        address({
+          address: 'fe80::5',
+          family: 'IPv6',
+          cidr: 'fe80::5/64'
+        }),
+        address({
+          address: 'fe90::5',
+          family: 'IPv6',
+          cidr: 'fe90::5/64'
+        }),
+        address({
+          address: 'febf::5',
+          family: 'IPv6',
+          cidr: 'febf::5/64'
+        }),
+        address({
+          address: '127.0.0.1',
+          family: 'IPv4',
+          internal: true,
+          cidr: '127.0.0.1/8'
+        })
+      ]
+    })
+    try {
+      const entries = listInterfaces()
+      expect(entries).toHaveLength(2)
+      expect(entries[0]).toMatchObject({
+        family: 'ipv4',
+        address: '192.168.1.5',
+        cidr: '192.168.1.5/24',
+        range: { family: 'ipv4', count: 254 }
+      })
+      expect(entries[1]).toMatchObject({
+        family: 'ipv6',
+        address: '2001:db8::5',
+        cidr: '2001:db8::5/64',
+        range: null
+      })
+    } finally {
+      spy.mockRestore()
     }
   })
 })
@@ -158,6 +331,10 @@ describe('probes', () => {
 
   it('returns a boolean from ping', async () => {
     expect(typeof (await ping('127.0.0.1', 500))).toBe('boolean')
+  })
+
+  it('returns a boolean from an IPv6 ping', async () => {
+    expect(typeof (await ping('::1', 500))).toBe('boolean')
   })
 
   it('scans one host into a stable result shape', async () => {
@@ -182,8 +359,28 @@ describe('probes', () => {
     expect(DEFAULT_CONCURRENCY).toBeGreaterThan(0)
   })
 
+  it('scans a small range and reports each host', async () => {
+    const range = normalizeRange('127.0.0.1', '127.0.0.2')
+    const progress: string[] = []
+    const results = await scanRange(
+      range,
+      { portMode: 'fast', timeoutMs: 150, concurrency: 2 },
+      (info) => {
+        progress.push(info.current)
+      }
+    )
+    expect(results.map((result) => result.ip)).toEqual(['127.0.0.1', '127.0.0.2'])
+    expect(progress).toHaveLength(2)
+  })
+
   it('enriches results without inventing MAC addresses', () => {
     const results = [{ ip: '127.0.0.1', up: true, ping: true, openPorts: [] }]
     expect(enrichWithMac(results)[0]?.ip).toBe('127.0.0.1')
+  })
+
+  it('resolves optional reverse hostnames', async () => {
+    const results = [{ ip: '127.0.0.1', up: true, ping: true, openPorts: [] }]
+    await expect(enrichWithHostnames(results, 100)).resolves.toBe(results)
+    expect(results[0]?.ip).toBe('127.0.0.1')
   })
 })

@@ -1,4 +1,5 @@
 import {
+  BookOpen,
   History as HistoryIcon,
   Info,
   MonitorSmartphone,
@@ -9,7 +10,7 @@ import {
 import { useTranslation } from 'react-i18next'
 import { useApp } from '../context/AppContext'
 import type { Page } from '../lib/routes'
-import { PRIMARY_PAGES, SUPPORT_PAGE } from '../lib/routes'
+import { PRIMARY_PAGES, SUPPORT_PAGES } from '../lib/routes'
 import { BrandMark } from './BrandMark'
 import { UpdateNotice } from './UpdateNotice'
 
@@ -18,6 +19,7 @@ const ICONS = {
   devices: MonitorSmartphone,
   history: HistoryIcon,
   settings: Settings2,
+  guide: BookOpen,
   about: Info
 } as const
 
@@ -85,13 +87,16 @@ export function Sidebar({
 
       <nav className="sidebar__nav sidebar__nav--support" aria-label={t('nav.support')}>
         <span className="nav-label">{t('nav.support')}</span>
-        <NavItem
-          page={SUPPORT_PAGE.id}
-          currentPage={page}
-          onNavigate={onNavigate}
-          label={t(SUPPORT_PAGE.labelKey)}
-          icon={SUPPORT_PAGE.icon}
-        />
+        {SUPPORT_PAGES.map((entry) => (
+          <NavItem
+            key={entry.id}
+            page={entry.id}
+            currentPage={page}
+            onNavigate={onNavigate}
+            label={t(entry.labelKey)}
+            icon={entry.icon}
+          />
+        ))}
       </nav>
 
       <div className="sidebar__footer">

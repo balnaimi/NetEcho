@@ -4,8 +4,30 @@ import fs from 'node:fs'
 import net from 'node:net'
 import os from 'node:os'
 import { SCAN_LIMITS } from '../shared/constants'
+import {
+  IPV6_MAX,
+  addressFamily,
+  intToIp,
+  intToIpv6,
+  ipToInt,
+  ipv6ToBigInt,
+  isLinkLocalIPv6,
+  isValidIPv6
+} from '../shared/ip'
 import type { IpRange, NetworkInterface, PortInfo, PortMode, ScanResult } from '../shared/types'
 import { portList } from './ports'
+
+export {
+  addressFamily,
+  intToIp,
+  intToIpv6,
+  ipToInt,
+  ipv6ToBigInt,
+  isLinkLocalIPv6,
+  isValidIPv4,
+  isValidIPv6,
+  normalizeRange
+} from '../shared/ip'
 
 export const MAX_RANGE_SIZE = SCAN_LIMITS.maxHosts
 export const DEFAULT_TIMEOUT_MS = 700
@@ -34,36 +56,6 @@ export interface ScanProgressInfo {
   result: ScanResult
 }
 
-/* ------------------------------- IPv4 math ------------------------------ */
-
-export function ipToInt(ip: string): number {
-  const parts = ip.trim().split('.')
-  if (parts.length !== 4) return -1
-  let value = 0
-  for (const part of parts) {
-    if (!/^(0|[1-9]\d{0,2})$/.test(part)) return -1
-    const number = Number(part)
-    if (number > 255) return -1
-    value = (value << 8) | number
-  }
-  return value >>> 0
-}
-
-export function intToIp(value: number): string {
-  const normalized = value >>> 0
-  return [
-    (normalized >>> 24) & 255,
-    (normalized >>> 16) & 255,
-    (normalized >>> 8) & 255,
-    normalized & 255
-  ].join('.')
-}
-
-export function isValidIPv4(ip: string): boolean {
-  const value = ipToInt(ip)
-  return value >= 0 && intToIp(value) === ip.trim()
-}
-
 export function maskToCidr(mask: string): number {
   if (/^\d+$/.test(mask)) {
     const prefix = Number(mask)
@@ -81,7 +73,36 @@ export function maskToCidr(mask: string): number {
 }
 
 export function cidrToRange(cidr: string): SubnetRange | null {
-  const match = String(cidr).match(/^(\d{1,3}(?:\.\d{1,3}){3})\/(\d{1,2})$/)
+  const text = String(cidr).trim()
+  const slash = text.lastIndexOf('/')
+  if (slash === -1) return null
+  const addressPart = text.slice(0, slash)
+  const prefixPart = text.slice(slash + 1)
+  if (!/^\d{1,3}$/.test(prefixPart)) return null
+
+  if (addressPart.includes(':')) {
+    const address = ipv6ToBigInt(addressPart)
+    const prefix = Number(prefixPart)
+    if (address === null || prefix < 0 || prefix > 128) return null
+    const count = 1n << BigInt(128 - prefix)
+    if (count > BigInt(MAX_RANGE_SIZE)) return null
+    const mask = prefix === 0 ? 0n : (IPV6_MAX << BigInt(128 - prefix)) & IPV6_MAX
+    const network = address & mask
+    const last = network | (IPV6_MAX ^ mask)
+    return {
+      network: intToIpv6(network),
+      broadcast: intToIpv6(last),
+      start: intToIpv6(network),
+      end: intToIpv6(last),
+      count: Number(count),
+      from: intToIpv6(network),
+      to: intToIpv6(last),
+      cidr: `${intToIpv6(network)}/${prefix}`,
+      family: 'ipv6'
+    }
+  }
+
+  const match = text.match(/^(\d{1,3}(?:\.\d{1,3}){3})\/(\d{1,2})$/)
   if (!match) return null
   const address = ipToInt(match[1] ?? '')
   const prefix = Number(match[2])
@@ -108,29 +129,26 @@ export function cidrToRange(cidr: string): SubnetRange | null {
     count: end - start + 1,
     from: intToIp(start),
     to: intToIp(end),
-    cidr: `${intToIp(network)}/${prefix}`
+    cidr: `${intToIp(network)}/${prefix}`,
+    family: 'ipv4'
   }
-}
-
-export function normalizeRange(from: string, to: string): IpRange {
-  if (!isValidIPv4(from) || !isValidIPv4(to)) {
-    throw new Error('INVALID_RANGE')
-  }
-  const start = Math.min(ipToInt(from), ipToInt(to))
-  const end = Math.max(ipToInt(from), ipToInt(to))
-  const count = end - start + 1
-  if (count > MAX_RANGE_SIZE) {
-    throw new Error('RANGE_TOO_LARGE')
-  }
-  return { from: intToIp(start), to: intToIp(end), count }
 }
 
 export function* rangeIterator(from: string, to: string): Generator<string> {
-  const start = ipToInt(from)
-  const end = ipToInt(to)
-  if (start < 0 || end < 0 || start > end) return
-  for (let value = start; value <= end; value += 1) {
-    yield intToIp(value)
+  const family = addressFamily(from)
+  if (!family || addressFamily(to) !== family) return
+  if (family === 'ipv4') {
+    const start = ipToInt(from)
+    const end = ipToInt(to)
+    if (start > end) return
+    for (let value = start; value <= end; value += 1) yield intToIp(value)
+    return
+  }
+  const starts = ipv6ToBigInt(from)
+  const ends = ipv6ToBigInt(to)
+  if (starts === null || ends === null || starts > ends) return
+  for (let value = starts; value <= ends; value += 1n) {
+    yield intToIpv6(value)
   }
 }
 
@@ -140,10 +158,16 @@ export function listInterfaces(): NetworkInterface[] {
   const result: NetworkInterface[] = []
   for (const [name, addresses] of Object.entries(os.networkInterfaces())) {
     for (const address of addresses ?? []) {
-      if (address.family !== 'IPv4' || address.internal) continue
-      const prefix = maskToCidr(address.netmask)
-      const cidr = prefix >= 0 ? `${address.address}/${prefix}` : ''
+      if (address.internal) continue
+      const family = address.family === 'IPv4' ? 'ipv4' : address.family === 'IPv6' ? 'ipv6' : null
+      if (!family) continue
+      if (family === 'ipv6' && isLinkLocalIPv6(address.address)) continue
+      const prefix = family === 'ipv4' ? maskToCidr(address.netmask) : -1
+      const ipv6Cidr = family === 'ipv6' && address.cidr ? address.cidr : ''
+      const cidr =
+        family === 'ipv4' ? (prefix >= 0 ? `${address.address}/${prefix}` : '') : ipv6Cidr
       result.push({
+        family,
         name,
         address: address.address,
         netmask: address.netmask,
@@ -177,24 +201,48 @@ export function defaultRouteInterfaceName(): string | null {
 
 export function detectDefaultInterface(): NetworkInterface | null {
   const interfaces = listInterfaces()
+  const ipv4Interfaces = interfaces.filter((entry) => entry.family === 'ipv4')
   const routeInterface = defaultRouteInterfaceName()
   if (routeInterface) {
-    const match = interfaces.find((entry) => entry.name === routeInterface)
+    const match = ipv4Interfaces.find((entry) => entry.name === routeInterface)
     if (match) return match
   }
-  return interfaces.find((entry) => entry.range && entry.range.count > 0) ?? interfaces[0] ?? null
+  return (
+    ipv4Interfaces.find((entry) => entry.range && entry.range.count > 0) ??
+    interfaces.find((entry) => entry.range && entry.range.count > 0) ??
+    ipv4Interfaces[0] ??
+    interfaces[0] ??
+    null
+  )
 }
 
 /* --------------------------------- Probes -------------------------------- */
 
-function pingArgs(ip: string, timeoutMs: number): string[] {
+function pingCommand(ip: string, timeoutMs: number): { command: string; args: string[] } | null {
+  const family = addressFamily(ip)
+  if (!family) return null
+  if (family === 'ipv6') {
+    if (process.platform === 'win32') {
+      return { command: 'ping', args: ['-6', '-n', '1', '-w', String(timeoutMs), ip] }
+    }
+    if (process.platform === 'darwin') {
+      return { command: 'ping6', args: ['-c', '1', '-W', String(timeoutMs), ip] }
+    }
+    return {
+      command: 'ping',
+      args: ['-6', '-c', '1', '-W', String(Math.max(1, Math.ceil(timeoutMs / 1000))), '-n', ip]
+    }
+  }
   if (process.platform === 'win32') {
-    return ['-n', '1', '-w', String(timeoutMs), ip]
+    return { command: 'ping', args: ['-n', '1', '-w', String(timeoutMs), ip] }
   }
   if (process.platform === 'darwin') {
-    return ['-c', '1', '-W', String(timeoutMs), '-n', ip]
+    return { command: 'ping', args: ['-c', '1', '-W', String(timeoutMs), '-n', ip] }
   }
-  return ['-c', '1', '-W', String(Math.max(1, Math.ceil(timeoutMs / 1000))), '-n', ip]
+  return {
+    command: 'ping',
+    args: ['-c', '1', '-W', String(Math.max(1, Math.ceil(timeoutMs / 1000))), '-n', ip]
+  }
 }
 
 export function ping(
@@ -203,6 +251,8 @@ export function ping(
   signal?: AbortSignal
 ): Promise<boolean> {
   if (signal?.aborted) return Promise.resolve(false)
+  const command = pingCommand(ip, timeoutMs)
+  if (!command) return Promise.resolve(false)
   return new Promise((resolve) => {
     let settled = false
     const finish = (reachable: boolean): void => {
@@ -212,8 +262,8 @@ export function ping(
     }
     try {
       const child = execFile(
-        'ping',
-        pingArgs(ip, timeoutMs),
+        command.command,
+        command.args,
         { timeout: timeoutMs + 500, signal, windowsHide: true },
         (error) => finish(!error)
       )
@@ -360,6 +410,47 @@ export function readArpTable(): Map<string, string> {
     // /proc/net/arp is Linux-specific.
   }
   return table
+}
+
+export function parseNeighborTable(output: string): Map<string, string> {
+  const table = new Map<string, string>()
+  for (const line of output.split('\n')) {
+    const columns = line.trim().split(/\s+/)
+    if (columns.length < 4) continue
+    const ip = columns[0]
+    if (!ip || !isValidIPv6(ip)) continue
+    const lladdr = columns.indexOf('lladdr')
+    if (lladdr === -1 || lladdr + 1 >= columns.length) continue
+    const mac = columns[lladdr + 1]
+    if (!mac || !/^([0-9a-f]{2}:){5}[0-9a-f]{2}$/i.test(mac)) continue
+    const normalized = ipv6ToBigInt(ip)
+    if (normalized !== null) table.set(intToIpv6(normalized), mac)
+  }
+  return table
+}
+
+export function runCommand(command: string, args: string[], timeoutMs = 3000): Promise<string> {
+  return new Promise((resolve) => {
+    execFile(command, args, { timeout: timeoutMs, windowsHide: true }, (error, stdout) =>
+      resolve(error ? '' : stdout)
+    ).on('error', () => resolve(''))
+  })
+}
+
+export async function readIpv6NeighborTable(): Promise<Map<string, string>> {
+  if (process.platform !== 'linux') return new Map()
+  return parseNeighborTable(await runCommand('ip', ['-6', 'neigh', 'show']))
+}
+
+export async function enrichWithIpv6Neighbors(results: ScanResult[]): Promise<ScanResult[]> {
+  if (!results.some((result) => result.up && addressFamily(result.ip) === 'ipv6')) return results
+  const table = await readIpv6NeighborTable()
+  for (const result of results) {
+    if (!result.up || addressFamily(result.ip) !== 'ipv6') continue
+    const mac = table.get(result.ip)
+    if (mac) result.mac = mac
+  }
+  return results
 }
 
 export function enrichWithMac(results: ScanResult[]): ScanResult[] {

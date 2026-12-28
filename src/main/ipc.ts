@@ -4,6 +4,8 @@ import path from 'node:path'
 import { z } from 'zod'
 import { APP_META } from '../shared/constants'
 import {
+  addressSchema,
+  deviceMetadataRequestSchema,
   devicesFileSchema,
   externalUrlSchema,
   historyFileSchema,
@@ -18,27 +20,26 @@ import type {
   Device,
   HistoryEntry,
   Language,
+  LibraryChangedEvent,
   LocaleBundle,
   SaveTextResult,
   ScanProgress,
-  ScanResult,
   ScanStartResult,
-  UpdateCheckResult
+  ScheduleStatus,
+  UpdateCheckResult,
+  UpdateDeviceResult,
+  WakeOnLanResult
 } from '../shared/types'
 import { loadLocaleBundle } from './locale'
-import { addHistoryEntry, createHistoryEntry, mergeDevices } from './library'
-import { getDataDir } from './paths'
-import {
-  detectDefaultInterface,
-  enrichWithHostnames,
-  enrichWithMac,
-  listInterfaces,
-  normalizeRange,
-  scanRange
-} from './scanner'
+import { showNewDevicesNotification } from './notifications'
+import { getDataDir, getOuiDataPath } from './paths'
+import { ScanService } from './scan-service'
+import { ScanScheduler } from './scheduler'
+import { detectDefaultInterface, listInterfaces } from './scanner'
 import { isAllowedExternalUrl } from './security'
 import { JsonStore, SettingsStore, type StoreCodec } from './store'
 import { checkForUpdates } from './updates'
+import { wakeOnLan } from './wol'
 
 const historyCodec: StoreCodec<{ entries: HistoryEntry[] }> = {
   parse: (value) => historyFileSchema.parse(value) as { entries: HistoryEntry[] }
@@ -57,12 +58,17 @@ const dialogLabelsSchema = z.object({
   jsonFilter: z.string().min(1)
 })
 
+const SCHEDULE_TIMING_KEYS = [
+  'scheduleEnabled',
+  'scheduleIntervalMinutes',
+  'scheduleFrom',
+  'scheduleTo'
+] as const
+
 let settingsStore: SettingsStore
 let historyStore: JsonStore<{ entries: HistoryEntry[] }>
 let devicesStore: JsonStore<{ devices: Device[] }>
-
-const activeScans = new Map<number, AbortController>()
-let scanSequence = 0
+let shutdownHandler: (() => void) | null = null
 
 interface DialogLabels {
   title: string
@@ -99,8 +105,8 @@ async function loadDialogLabels(): Promise<DialogLabels> {
   return FALLBACK_DIALOG_LABELS
 }
 
-export function abortActiveScans(): void {
-  for (const controller of activeScans.values()) controller.abort()
+export function shutdownBackend(): void {
+  shutdownHandler?.()
 }
 
 function getAppState(): AppState {
@@ -125,6 +131,17 @@ function sendProgress(sender: Electron.WebContents, payload: ScanProgress): void
   }
 }
 
+function broadcastLibraryChanged(event: LibraryChangedEvent): void {
+  for (const window of BrowserWindow.getAllWindows()) {
+    if (window.isDestroyed() || window.webContents.isDestroyed()) continue
+    try {
+      window.webContents.send('library:changed', event)
+    } catch {
+      // The window may have closed between the check and the send.
+    }
+  }
+}
+
 function openSaveDialog(
   window: BrowserWindow | null,
   defaultName: string,
@@ -146,7 +163,7 @@ function openSaveDialog(
   return window ? dialog.showSaveDialog(window, options) : dialog.showSaveDialog(options)
 }
 
-function registerScanHandlers(): void {
+function registerScanHandlers(service: ScanService): void {
   ipcMain.handle('scan:interfaces', () => {
     return { interfaces: listInterfaces(), defaultInterface: detectDefaultInterface() }
   })
@@ -154,133 +171,88 @@ function registerScanHandlers(): void {
   ipcMain.handle('scan:start', async (event, rawRequest: unknown): Promise<ScanStartResult> => {
     const parsedRequest = scanRequestSchema.safeParse(rawRequest)
     if (!parsedRequest.success) return { ok: false, code: 'INVALID_REQUEST' }
-    if (activeScans.size > 0) return { ok: false, code: 'SCAN_BUSY' }
 
-    const request = parsedRequest.data
-    let range
-    try {
-      range = normalizeRange(request.from, request.to)
-    } catch (error) {
-      if (error instanceof Error && error.message === 'RANGE_TOO_LARGE') {
-        return { ok: false, code: 'RANGE_TOO_LARGE' }
-      }
-      return { ok: false, code: 'INVALID_RANGE' }
-    }
-
-    const scanId = ++scanSequence
-    const controller = new AbortController()
-    activeScans.set(scanId, controller)
     const sender = event.sender
-    const onDestroyed = (): void => controller.abort()
+    let scanId: number | null = null
+    const onDestroyed = (): void => {
+      if (scanId !== null) service.cancel(scanId)
+    }
     sender.once('destroyed', onDestroyed)
 
-    const pending: ScanResult[] = []
-    let latestDone = 0
-    let latestTotal = range.count
-    let flushTimer: NodeJS.Timeout | null = null
-
-    const flush = (): void => {
-      if (flushTimer) {
-        clearTimeout(flushTimer)
-        flushTimer = null
-      }
-      if (pending.length === 0) return
-      const results = pending.splice(0, pending.length)
-      sendProgress(sender, { scanId, done: latestDone, total: latestTotal, results })
-    }
-
-    const startedAt = new Date()
     try {
-      const results = await scanRange(
-        range,
-        {
-          portMode: request.portMode,
-          timeoutMs: request.timeoutMs,
-          concurrency: request.concurrency
+      const result = await service.run(parsedRequest.data, {
+        onStarted: (id) => {
+          scanId = id
         },
-        (progress) => {
-          latestDone = progress.done
-          latestTotal = progress.total
-          pending.push(progress.result)
-          if (pending.length >= 32) {
-            flush()
-          } else if (!flushTimer) {
-            flushTimer = setTimeout(flush, 80)
-          }
-        },
-        controller.signal
-      )
-
-      enrichWithMac(results)
-      if (request.resolveHostnames && !controller.signal.aborted) {
-        await enrichWithHostnames(
-          results,
-          Math.min(1200, Math.max(400, request.timeoutMs)),
-          controller.signal
-        )
-      }
-
-      const finishedAt = new Date()
-      flush()
-      const online = results.filter((result) => result.up)
-      const finishedIso = finishedAt.toISOString()
-      const durationMs = Math.max(0, finishedAt.getTime() - startedAt.getTime())
-      let historyId: string | null = null
-
-      try {
-        const deviceData = devicesStore.read() ?? { devices: [] }
-        devicesStore.write({
-          devices: mergeDevices(deviceData.devices, online, finishedIso)
-        })
-        const entry = createHistoryEntry({
-          at: finishedIso,
-          from: range.from,
-          to: range.to,
-          scanned: results.length,
-          results: online,
-          cancelled: controller.signal.aborted,
-          durationMs
-        })
-        const history = historyStore.read() ?? { entries: [] }
-        historyStore.write({ entries: addHistoryEntry(history.entries, entry) })
-        historyId = entry.id
-      } catch {
-        historyId = null
-      }
-
-      return {
-        ok: true,
-        summary: {
-          scanId,
-          range,
-          results,
-          cancelled: controller.signal.aborted,
-          startedAt: startedAt.toISOString(),
-          finishedAt: finishedIso,
-          durationMs,
-          historyId
-        }
-      }
-    } catch {
-      return { ok: false, code: 'SCAN_FAILED' }
+        onProgress: (progress) => sendProgress(sender, progress)
+      })
+      if (!result.ok) return { ok: false, code: result.code }
+      return { ok: true, summary: result.summary }
     } finally {
-      if (flushTimer) clearTimeout(flushTimer)
       sender.removeListener('destroyed', onDestroyed)
-      activeScans.delete(scanId)
     }
   })
 
   ipcMain.handle('scan:cancel', (_event, rawScanId?: unknown) => {
-    if (rawScanId === undefined) {
-      for (const controller of activeScans.values()) controller.abort()
-      return activeScans.size > 0
-    }
+    if (rawScanId === undefined) return service.cancel()
     const parsed = scanIdSchema.safeParse(rawScanId)
     if (!parsed.success) return false
-    const controller = activeScans.get(parsed.data)
-    if (!controller) return false
-    controller.abort()
-    return true
+    return service.cancel(parsed.data)
+  })
+}
+
+function registerSettingsHandlers(scheduler: ScanScheduler): void {
+  ipcMain.handle('settings:update', (_event, rawPatch: unknown) => {
+    const patch = settingsPatchSchema.parse(rawPatch)
+    const settings = settingsStore.update(patch)
+    nativeTheme.themeSource = settings.theme
+    if (SCHEDULE_TIMING_KEYS.some((key) => Object.prototype.hasOwnProperty.call(patch, key))) {
+      scheduler.refresh()
+    }
+    return settings
+  })
+
+  ipcMain.handle('schedule:status', (): ScheduleStatus => scheduler.getStatus())
+}
+
+function registerDeviceHandlers(): void {
+  ipcMain.handle('devices:list', () => (devicesStore.read() ?? { devices: [] }).devices)
+  ipcMain.handle('devices:clear', () => {
+    devicesStore.clear()
+    return []
+  })
+
+  ipcMain.handle('devices:updateMetadata', (_event, rawRequest: unknown): UpdateDeviceResult => {
+    const parsed = deviceMetadataRequestSchema.safeParse(rawRequest)
+    if (!parsed.success) return { ok: false, code: 'INVALID_REQUEST' }
+    const data = devicesStore.read() ?? { devices: [] }
+    let found = false
+    const devices = data.devices.map((device) => {
+      if (device.ip !== parsed.data.ip) return device
+      found = true
+      return {
+        ...device,
+        label: parsed.data.label.trim(),
+        notes: parsed.data.notes.trim()
+      }
+    })
+    if (!found) return { ok: false, code: 'NOT_FOUND' }
+    devicesStore.write({ devices })
+    return { ok: true, devices }
+  })
+
+  ipcMain.handle('devices:wake', async (_event, rawIp: unknown): Promise<WakeOnLanResult> => {
+    const parsed = addressSchema.safeParse(rawIp)
+    if (!parsed.success) return { ok: false, code: 'INVALID_REQUEST' }
+    const data = devicesStore.read() ?? { devices: [] }
+    const device = data.devices.find((entry) => entry.ip === parsed.data)
+    if (!device) return { ok: false, code: 'NOT_FOUND' }
+    if (!device.mac) return { ok: false, code: 'NO_MAC' }
+    try {
+      return await wakeOnLan(device.mac)
+    } catch {
+      return { ok: false, code: 'SEND_FAILED' }
+    }
   })
 }
 
@@ -292,13 +264,6 @@ export function initBackend(): void {
   nativeTheme.themeSource = settingsStore.read().theme
 
   ipcMain.handle('app:getState', (): AppState => getAppState())
-
-  ipcMain.handle('settings:update', (_event, rawPatch: unknown) => {
-    const patch = settingsPatchSchema.parse(rawPatch)
-    const settings = settingsStore.update(patch)
-    nativeTheme.themeSource = settings.theme
-    return settings
-  })
 
   ipcMain.handle('locale:load', (_event, rawLanguage: unknown): Promise<LocaleBundle> => {
     const language: Language = languageSchema.parse(rawLanguage)
@@ -357,11 +322,29 @@ export function initBackend(): void {
     return []
   })
 
-  ipcMain.handle('devices:list', () => (devicesStore.read() ?? { devices: [] }).devices)
-  ipcMain.handle('devices:clear', () => {
-    devicesStore.clear()
-    return []
+  registerDeviceHandlers()
+
+  const scanService = new ScanService({
+    devices: devicesStore,
+    history: historyStore,
+    ouiFile: getOuiDataPath()
+  })
+  const scheduler = new ScanScheduler({
+    readSettings: () => settingsStore.read(),
+    scan: (request) => scanService.run(request),
+    onLibraryChanged: broadcastLibraryChanged,
+    notifyNewDevices: (devices) => {
+      const language = settingsStore.read().language
+      void showNewDevicesNotification(devices, language).catch(() => {})
+    }
   })
 
-  registerScanHandlers()
+  registerScanHandlers(scanService)
+  registerSettingsHandlers(scheduler)
+
+  shutdownHandler = () => {
+    scheduler.stop()
+    scanService.abortActive()
+  }
+  scheduler.start()
 }

@@ -5,7 +5,7 @@ function csvCell(value: string): string {
 }
 
 export function resultsToCsv(results: readonly ScanResult[]): string {
-  const header = ['ip', 'hostname', 'mac', 'ping', 'open_ports', 'services'].join(',')
+  const header = ['ip', 'hostname', 'mac', 'vendor', 'ping', 'open_ports', 'services'].join(',')
   const rows = results.map((result) => {
     const ports = result.openPorts.map((entry) => entry.port).join(' ')
     const services = result.openPorts.map((entry) => entry.service).join(' ')
@@ -13,6 +13,7 @@ export function resultsToCsv(results: readonly ScanResult[]): string {
       result.ip,
       csvCell(result.hostname ?? ''),
       result.mac ?? '',
+      csvCell(result.vendor ?? ''),
       result.ping ? '1' : '0',
       csvCell(ports),
       csvCell(services)

@@ -1,5 +1,8 @@
 import type { TFunction } from 'i18next'
 import type { Language, ScanResult } from '../../../shared/types'
+import { compareIpAddresses } from '../../../shared/ip'
+
+export { compareIpAddresses }
 
 export function localeFor(language: Language): string {
   return language === 'ar' ? 'ar-EG-u-nu-latn' : 'en-GB'
@@ -46,6 +49,22 @@ export function formatClock(ms: number): string {
   return `${minutes}:${String(seconds).padStart(2, '0')}`
 }
 
+export function formatInterval(minutes: number, language: Language): string {
+  const locale = localeFor(language)
+  if (Number.isInteger(minutes / 60)) {
+    return new Intl.NumberFormat(locale, {
+      style: 'unit',
+      unit: 'hour',
+      unitDisplay: 'long'
+    }).format(minutes / 60)
+  }
+  return new Intl.NumberFormat(locale, {
+    style: 'unit',
+    unit: 'minute',
+    unitDisplay: 'long'
+  }).format(minutes)
+}
+
 export function resultMethods(result: ScanResult): Array<'ping' | 'ports'> {
   const methods: Array<'ping' | 'ports'> = []
   if (result.ping) methods.push('ping')
@@ -60,13 +79,10 @@ export function matchesResult(result: ScanResult, query: string): boolean {
     result.ip,
     result.hostname ?? '',
     result.mac ?? '',
+    result.vendor ?? '',
     ...result.openPorts.flatMap((entry) => [String(entry.port), entry.service])
   ]
     .join(' ')
     .toLowerCase()
   return haystack.includes(needle)
-}
-
-export function ipRank(ip: string): number {
-  return ip.split('.').reduce((value, part) => value * 256 + Number(part), 0)
 }

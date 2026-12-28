@@ -13,6 +13,24 @@ Every change to the application is released with a new version:
 
 ## [Unreleased]
 
+### Added
+
+- Scheduled scans that run while NetEcho is open or minimized, with optional desktop notifications for newly discovered devices.
+- A bundled local IEEE OUI database for manufacturer lookup without network requests.
+- Custom device labels and notes, searchable in the device ledger, plus Wake-on-LAN for devices with a known MAC address.
+- IPv6 scanning for global and unique-local ranges, with IPv6 CIDR validation, neighbor-table MAC enrichment and IPv6-aware result sorting.
+- A built-in English and Arabic user guide covering scanning, device labels, IPv6 limits, schedules, Wake-on-LAN and release verification.
+- Release metadata: GitHub build provenance attestations, SHA-256 checksums and a CycloneDX SBOM asset.
+- Third-party license notices, shipped inside the AppImage together with the OUI data license.
+
+### Changed
+
+- NetEcho is now licensed under GPL-3.0-or-later.
+- Device and settings files from 1.0.0 migrate with defaults for vendor, labels, notes and schedule preferences.
+- The scan pipeline was split into a reusable scan service, a scheduler, shared IPv4/IPv6 helpers and dedicated OUI, Wake-on-LAN and notification modules.
+- The device details dialog now shows the manufacturer and allows editing labels and notes; result and history views display vendor information.
+- The website and README document the new capabilities, IPv6 and scheduling limits, and how to verify a release.
+
 ## [1.0.0] - 2026-12-29
 
 ### Added

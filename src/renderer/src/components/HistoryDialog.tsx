@@ -68,7 +68,8 @@ export function HistoryDialog({
                   <div className="history-result__identity">
                     <span className="mono history-result__ip">{result.ip}</span>
                     <span className="history-result__hostname">
-                      {result.hostname || t('results.table.unknown')}
+                      {[result.hostname, result.vendor].filter(Boolean).join(' · ') ||
+                        t('results.table.unknown')}
                     </span>
                   </div>
                   <div className="history-result__mac mono">

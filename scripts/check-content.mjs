@@ -88,7 +88,12 @@ const forbiddenFragments = [
   ['doha', '.', 'os', '@', 'balnaimi.com'].join(''),
   ['ip', '-scanner'].join('')
 ]
-const allowedEmails = new Set(['bghub@balnaimi.com', 'someone@example.com'])
+const allowedEmails = new Set([
+  'bghub@balnaimi.com',
+  'someone@example.com',
+  'henrik@joreteg.com',
+  'thekashey@gmail.com'
+])
 const emailExemptFiles = new Set(['package-lock.json'])
 const emailPattern = /[\w.+-]+@[\w.-]+\.[A-Za-z]{2,}/g
 const arabicPattern = /[\u0600-\u06ff\u0750-\u077f\u08a0-\u08ff\ufb50-\ufdff\ufe70-\ufeff]/

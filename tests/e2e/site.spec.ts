@@ -64,6 +64,15 @@ test('defaults to English and loads only the English locale', async ({ page }) =
   await expect(page.locator('.site-footer__column a[href^="mailto:"]')).toContainText(
     'bghub@balnaimi.com'
   )
+  await expect(page.locator('.site-footer__column a[href*="/blob/main/LICENSE"]')).toContainText(
+    english.site.actions.license
+  )
+  await expect(
+    page.locator('.download-card__links a').filter({ hasText: english.site.download.sbomLabel })
+  ).toHaveAttribute(
+    'href',
+    `https://github.com/balnaimi/NetEcho/releases/download/v${version}/sbom.cdx.json`
+  )
 })
 
 test('switches to the external Arabic locale and right-to-left layout', async ({ page }) => {
@@ -124,4 +133,6 @@ test('exposes accessible landmarks, anchors and metadata', async ({ page }) => {
   }
   await expect(page.locator('.site-nav')).toBeVisible()
   await expect(page.locator('.app-frame img')).toHaveAttribute('alt', english.site.preview.imageAlt)
+  await expect(page.locator('.feature-card')).toHaveCount(english.site.features.items.length)
+  await expect(page.locator('.faq-item')).toHaveCount(english.site.faq.items.length)
 })

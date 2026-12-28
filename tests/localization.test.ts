@@ -79,7 +79,8 @@ describe('external localization files', () => {
       'site.how.steps',
       'site.download.requirements',
       'site.release.highlights',
-      'site.faq.items'
+      'site.faq.items',
+      'guide.sections'
     ]) {
       const enEntries = Object.keys(englishKeys).filter((entry) => entry.startsWith(`${key}[`))
       const arEntries = Object.keys(arabicKeys).filter((entry) => entry.startsWith(`${key}[`))
@@ -108,7 +109,7 @@ describe('external localization files', () => {
   })
 
   it('covers dynamic page, theme, scan-error and service keys', () => {
-    for (const page of ['scan', 'devices', 'history', 'settings', 'about']) {
+    for (const page of ['scan', 'devices', 'history', 'settings', 'guide', 'about']) {
       for (const field of ['title', 'subtitle']) {
         expect(englishKeys[`topbar.${page}.${field}`]).toBeDefined()
         expect(arabicKeys[`topbar.${page}.${field}`]).toBeDefined()
@@ -120,6 +121,7 @@ describe('external localization files', () => {
     }
     for (const code of [
       'INVALID_RANGE',
+      'FAMILY_MISMATCH',
       'RANGE_TOO_LARGE',
       'INVALID_REQUEST',
       'SCAN_BUSY',
@@ -129,12 +131,33 @@ describe('external localization files', () => {
       'LOCALE_LOAD_FAILED',
       'GENERIC',
       'SAVE_FAILED',
-      'INVALID_EXTERNAL_URL'
+      'INVALID_EXTERNAL_URL',
+      'NOT_FOUND',
+      'NO_MAC',
+      'SEND_FAILED'
     ]) {
       expect(englishKeys[`errors.${code}`]).toBeDefined()
       expect(arabicKeys[`errors.${code}`]).toBeDefined()
     }
     expect(englishKeys['scan.rangeRequired']).toBeDefined()
     expect(arabicKeys['scan.rangeRequired']).toBeDefined()
+  })
+
+  it('provides notification and schedule copy for the main process and interface', () => {
+    for (const key of [
+      'notifications.newDeviceTitle',
+      'notifications.newDevicesTitle',
+      'notifications.newDeviceBody',
+      'notifications.newDevicesBody',
+      'notifications.moreDevices',
+      'settings.scheduleEnable',
+      'settings.scheduleStatus',
+      'settings.scheduleRangeRequired',
+      'deviceDetails.identitySection',
+      'deviceDetails.wakeHint'
+    ]) {
+      expect(englishKeys[key], `missing English key ${key}`).toBeDefined()
+      expect(arabicKeys[key], `missing Arabic key ${key}`).toBeDefined()
+    }
   })
 })

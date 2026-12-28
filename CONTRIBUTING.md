@@ -9,6 +9,7 @@ Thanks for helping improve NetEcho. The project is small on purpose: a focused d
 - Never commit tokens, credentials, private keys, personal scan data or real network captures.
 - Follow the existing TypeScript strictness, Zod validation and error-handling patterns.
 - Keep changes focused and add or update tests with the code.
+- Contributions are accepted under the project license, GPL-3.0-or-later.
 
 ## Getting started
 
@@ -29,13 +30,14 @@ The browser suite needs Playwright Chromium:
 ```bash
 npx playwright install chromium
 npm run test:e2e
+npm run test:e2e:app
 ```
 
 ## Pull requests
 
 1. Branch from `main`.
 2. Add or update tests.
-3. Run `npm run check` and `npm run test:e2e`.
+3. Run `npm run check`, `npm run test:e2e` and `npm run test:e2e:app` (the Electron test needs a display or `xvfb-run`).
 4. Add a `[Unreleased]` entry in `CHANGELOG.md`.
 5. Bump the version by the size of the change. Do not combine unrelated changes into one release.
 6. Describe the testing you performed and mention any platform-specific behavior.
@@ -69,6 +71,8 @@ npm run release:minor -- --dry-run
 The release command requires a clean working tree and a non-empty `[Unreleased]` section. It creates the version commit and tag, then pushes the branch and tag. GitHub Actions builds and publishes the release. The website deploys from the matching main commit.
 
 When a release adds or changes a major feature, also refresh `site.release.highlights` in both locale files so the website's changelog card describes the new version.
+
+If a change adds or updates a bundled runtime dependency, run `npm run notices` to regenerate `THIRD_PARTY_NOTICES.md`, and check the SBOM with `npm run sbom`.
 
 ## Commit style
 

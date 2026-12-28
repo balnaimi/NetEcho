@@ -1,4 +1,4 @@
-import { Monitor, Moon, ShieldCheck, Sun } from 'lucide-react'
+import { BookOpen, Monitor, Moon, ShieldCheck, Sun } from 'lucide-react'
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import type { Language } from '../../../shared/types'
@@ -9,7 +9,13 @@ import { Button } from './Button'
 
 const LANGUAGES: Language[] = ['en', 'ar']
 
-export function Topbar({ page }: { page: Page }): React.ReactNode {
+export function Topbar({
+  page,
+  onOpenGuide
+}: {
+  page: Page
+  onOpenGuide: () => void
+}): React.ReactNode {
   const { t } = useTranslation()
   const { state, cycleTheme, changeLanguage } = useApp()
   const [changingLanguage, setChangingLanguage] = useState<Language | null>(null)
@@ -31,6 +37,15 @@ export function Topbar({ page }: { page: Page }): React.ReactNode {
         <p className="topbar__subtitle">{t(definition.subtitleKey)}</p>
       </div>
       <div className="topbar__actions">
+        <Button
+          variant="ghost"
+          size="icon"
+          onClick={onOpenGuide}
+          title={t('nav.guide')}
+          aria-label={t('nav.guide')}
+        >
+          <BookOpen size={18} aria-hidden="true" />
+        </Button>
         <span className="privacy-pill">
           <ShieldCheck size={14} aria-hidden="true" />
           {t('topbar.private')}

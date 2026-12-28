@@ -4,6 +4,8 @@ export type ThemePreference = 'system' | 'light' | 'dark'
 
 export type PortMode = 'fast' | 'full'
 
+export type IpFamily = 'ipv4' | 'ipv6'
+
 export interface Settings {
   language: Language
   theme: ThemePreference
@@ -11,6 +13,11 @@ export interface Settings {
   resolveHostnames: boolean
   timeoutMs: number
   concurrency: number
+  scheduleEnabled: boolean
+  scheduleIntervalMinutes: number
+  scheduleFrom: string
+  scheduleTo: string
+  notifyNewDevices: boolean
 }
 
 export type SettingsPatch = Partial<Settings>
@@ -35,9 +42,11 @@ export interface IpRange {
   from: string
   to: string
   count: number
+  family: IpFamily
 }
 
 export interface NetworkInterface {
+  family: IpFamily
   name: string
   address: string
   netmask: string
@@ -67,6 +76,7 @@ export interface ScanResult {
   openPorts: PortInfo[]
   mac?: string
   hostname?: string
+  vendor?: string
 }
 
 export interface ScanProgress {
@@ -88,7 +98,12 @@ export interface ScanSummary {
 }
 
 export type ScanErrorCode =
-  'INVALID_RANGE' | 'RANGE_TOO_LARGE' | 'INVALID_REQUEST' | 'SCAN_BUSY' | 'SCAN_FAILED'
+  | 'INVALID_RANGE'
+  | 'FAMILY_MISMATCH'
+  | 'RANGE_TOO_LARGE'
+  | 'INVALID_REQUEST'
+  | 'SCAN_BUSY'
+  | 'SCAN_FAILED'
 
 export type ScanStartResult =
   { ok: true; summary: ScanSummary } | { ok: false; code: ScanErrorCode }
@@ -100,6 +115,9 @@ export interface Device {
   openPorts: PortInfo[]
   firstSeen: string
   lastSeen: string
+  vendor: string
+  label: string
+  notes: string
 }
 
 export interface HistoryEntry {
@@ -143,4 +161,36 @@ export interface ScanProgressEvent {
   done: number
   total: number
   results: ScanResult[]
+}
+
+export interface DeviceMetadataRequest {
+  ip: string
+  label: string
+  notes: string
+}
+
+export type UpdateDeviceResult =
+  { ok: true; devices: Device[] } | { ok: false; code: 'INVALID_REQUEST' | 'NOT_FOUND' }
+
+export type WakeOnLanResult =
+  | { ok: true; targets: string[] }
+  | { ok: false; code: 'INVALID_REQUEST' | 'NOT_FOUND' | 'NO_MAC' | 'SEND_FAILED' }
+
+export interface ScheduleStatus {
+  enabled: boolean
+  running: boolean
+  nextRunAt: string | null
+  lastRunAt: string | null
+  lastError: ScanErrorCode | null
+  intervalMinutes: number
+  from: string
+  to: string
+  notifyNewDevices: boolean
+}
+
+export interface LibraryChangedEvent {
+  at: string
+  source: 'scheduled'
+  found: number
+  newDevices: ScanResult[]
 }

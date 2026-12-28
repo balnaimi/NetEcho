@@ -238,6 +238,12 @@ export function ScanProvider({ children }: { children: ReactNode }): ReactNode {
   }, [])
 
   useEffect(() => {
+    return window.api.onLibraryChanged(() => {
+      bumpDataRevision()
+    })
+  }, [bumpDataRevision])
+
+  useEffect(() => {
     if (!scanning) return
     const tick = (): void => setElapsedMs(Date.now() - startedAtRef.current)
     tick()

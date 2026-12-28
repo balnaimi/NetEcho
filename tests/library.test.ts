@@ -14,7 +14,8 @@ const online: ScanResult = {
   up: true,
   ping: true,
   openPorts: [{ port: 22, service: 'SSH' }],
-  hostname: 'workstation'
+  hostname: 'workstation',
+  vendor: 'Acme Devices'
 }
 
 describe('device ledger', () => {
@@ -31,7 +32,10 @@ describe('device ledger', () => {
         hostname: 'workstation',
         openPorts: [{ port: 22, service: 'SSH' }],
         firstSeen: now,
-        lastSeen: now
+        lastSeen: now,
+        vendor: 'Acme Devices',
+        label: '',
+        notes: ''
       }
     ])
   })
@@ -44,20 +48,52 @@ describe('device ledger', () => {
         hostname: 'workstation',
         openPorts: [],
         firstSeen: '2026-12-01T00:00:00.000Z',
-        lastSeen: '2026-12-01T00:00:00.000Z'
+        lastSeen: '2026-12-01T00:00:00.000Z',
+        vendor: 'Old Vendor',
+        label: 'Office workstation',
+        notes: 'Finance desk'
       }
     ]
     const [device] = mergeDevices(
       existing,
-      [{ ...online, mac: '11:22:33:44:55:66', hostname: undefined, openPorts: [] }],
+      [
+        {
+          ...online,
+          mac: '11:22:33:44:55:66',
+          hostname: undefined,
+          vendor: 'New Vendor',
+          openPorts: []
+        }
+      ],
       now
     )
     expect(device).toMatchObject({
       mac: '11:22:33:44:55:66',
       hostname: 'workstation',
+      vendor: 'New Vendor',
+      label: 'Office workstation',
+      notes: 'Finance desk',
       firstSeen: '2026-12-01T00:00:00.000Z',
       lastSeen: now
     })
+  })
+
+  it('keeps a known vendor when a later scan has no vendor information', () => {
+    const existing: Device[] = [
+      {
+        ip: '192.168.1.10',
+        mac: 'AA:BB:CC:DD:EE:FF',
+        hostname: 'workstation',
+        openPorts: [],
+        firstSeen: '2026-12-01T00:00:00.000Z',
+        lastSeen: '2026-12-01T00:00:00.000Z',
+        vendor: 'Old Vendor',
+        label: 'Office workstation',
+        notes: 'Finance desk'
+      }
+    ]
+    const [device] = mergeDevices(existing, [{ ...online, vendor: undefined }], now)
+    expect(device?.vendor).toBe('Old Vendor')
   })
 })
 

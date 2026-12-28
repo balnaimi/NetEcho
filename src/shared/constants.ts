@@ -7,7 +7,7 @@ export const APP_META = {
   releasesUrl: 'https://github.com/balnaimi/NetEcho/releases',
   websiteUrl: 'https://balnaimi.github.io/NetEcho/',
   contactEmail: 'bghub@balnaimi.com',
-  license: 'MIT',
+  license: 'GPL-3.0-or-later',
   updateApiUrl: 'https://api.github.com/repos/balnaimi/NetEcho/releases/latest'
 } as const
 
@@ -23,11 +23,18 @@ export const SCAN_LIMITS = {
   maxHosts: 65_536
 } as const
 
+export const SCHEDULE_INTERVALS = [15, 30, 60, 180, 360, 720, 1440] as const
+
 export const DEFAULT_SETTINGS = {
   language: 'en',
   theme: 'system',
   portMode: 'fast',
   resolveHostnames: true,
   timeoutMs: 700,
-  concurrency: 48
+  concurrency: 48,
+  scheduleEnabled: false,
+  scheduleIntervalMinutes: 60,
+  scheduleFrom: '',
+  scheduleTo: '',
+  notifyNewDevices: true
 } as const

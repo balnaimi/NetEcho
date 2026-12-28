@@ -34,7 +34,7 @@ import { useApp } from '../context/AppContext'
 import { useScan } from '../context/ScanContext'
 import { cn } from '../lib/cn'
 import { resultsToCsv, resultsToJson, scanFileName } from '../lib/export'
-import { formatClock, formatNumber, ipRank, matchesResult } from '../lib/format'
+import { compareIpAddresses, formatClock, formatNumber, matchesResult } from '../lib/format'
 
 const PAGE_SIZE = 40
 
@@ -104,7 +104,7 @@ export function ScannerPage({ onOpenSettings }: { onOpenSettings: () => void }):
   )
   const sortedResults = useMemo(() => {
     if (scanning) return filteredResults
-    return [...filteredResults].sort((left, right) => ipRank(left.ip) - ipRank(right.ip))
+    return [...filteredResults].sort((left, right) => compareIpAddresses(left.ip, right.ip))
   }, [filteredResults, scanning])
 
   const pageCount = Math.max(1, Math.ceil(sortedResults.length / PAGE_SIZE))
@@ -135,10 +135,19 @@ export function ScannerPage({ onOpenSettings }: { onOpenSettings: () => void }):
     { value: 'auto', label: t('scan.interfaceAuto') },
     ...interfaces.map((entry) => ({
       value: entry.address,
-      label: `${entry.name} · ${entry.address}${entry.cidr ? `/${entry.cidr.split('/')[1]}` : ''}`
+      label: `${entry.name} · ${entry.family === 'ipv4' ? 'IPv4' : 'IPv6'} · ${entry.address}${
+        entry.cidr ? `/${entry.cidr.split('/')[1]}` : ''
+      }${entry.range ? '' : ` · ${t('scan.rangeUnavailable')}`}`
     })),
     { value: 'custom', label: t('scan.interfaceCustom') }
   ]
+  const selectedEntry =
+    selectedInterface === 'auto'
+      ? defaultInterface
+      : selectedInterface === 'custom'
+        ? null
+        : (interfaces.find((entry) => entry.address === selectedInterface) ?? null)
+  const ipv6WithoutRange = selectedEntry?.family === 'ipv6' && !selectedEntry.range
 
   const filterOptions = [
     {
@@ -328,6 +337,7 @@ export function ScannerPage({ onOpenSettings }: { onOpenSettings: () => void }):
               {interfaces.length === 0 && !loadingInterfaces && !interfaceError && (
                 <p className="field__hint">{t('scan.noInterface')}</p>
               )}
+              {ipv6WithoutRange && <p className="field__hint">{t('scan.ipv6NoAutoRange')}</p>}
             </div>
 
             <div className="field">
@@ -343,7 +353,6 @@ export function ScannerPage({ onOpenSettings }: { onOpenSettings: () => void }):
                 placeholder="192.168.1.1"
                 autoComplete="off"
                 spellCheck={false}
-                inputMode="decimal"
               />
             </div>
             <div className="field">
@@ -359,10 +368,14 @@ export function ScannerPage({ onOpenSettings }: { onOpenSettings: () => void }):
                 placeholder="192.168.1.254"
                 autoComplete="off"
                 spellCheck={false}
-                inputMode="decimal"
               />
             </div>
           </div>
+
+          <p className="scan-form__note">
+            <Network size={13} aria-hidden="true" />
+            <span>{t('scan.ipv6Hint')}</span>
+          </p>
 
           <div className="scan-form__row scan-form__row--bottom">
             <div className="field field--grow">
@@ -536,7 +549,9 @@ export function ScannerPage({ onOpenSettings }: { onOpenSettings: () => void }):
                           {result.ip}
                           <ArrowUpRight size={13} aria-hidden="true" />
                         </button>
-                        <div className="row-secondary">{result.hostname || '—'}</div>
+                        <div className="row-secondary">
+                          {[result.hostname, result.vendor].filter(Boolean).join(' · ') || '—'}
+                        </div>
                       </td>
                       <td className="mono">{result.mac || '—'}</td>
                       <td>

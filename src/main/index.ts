@@ -1,8 +1,8 @@
 import { app, BrowserWindow, ipcMain, Menu, nativeTheme, session, shell } from 'electron'
 import path from 'node:path'
 import { APP_META } from '../shared/constants'
-import { abortActiveScans, initBackend } from './ipc'
-import { setDataDir } from './paths'
+import { initBackend, shutdownBackend } from './ipc'
+import { getAppIconPath, setDataDir } from './paths'
 import { isAllowedExternalUrl } from './security'
 
 const isSmokeTest = process.argv.includes('--smoke-test')
@@ -16,11 +16,6 @@ let mainWindow: BrowserWindow | null = null
 let rendererReady = false
 let smokeFailed = false
 
-function appIconPath(): string {
-  if (app.isPackaged) return path.join(process.resourcesPath, 'icon.png')
-  return path.join(app.getAppPath(), 'build', 'icon.png')
-}
-
 function createWindow(): BrowserWindow {
   const dark = nativeTheme.shouldUseDarkColors
   const window = new BrowserWindow({
@@ -30,7 +25,7 @@ function createWindow(): BrowserWindow {
     minHeight: MIN_HEIGHT,
     show: false,
     title: APP_META.name,
-    icon: appIconPath(),
+    icon: getAppIconPath(),
     backgroundColor: dark ? '#07111f' : '#f4f7fb',
     autoHideMenuBar: true,
     webPreferences: {
@@ -148,7 +143,7 @@ if (!hasSingleInstanceLock) {
     mainWindow.focus()
   })
 
-  app.on('before-quit', () => abortActiveScans())
+  app.on('before-quit', () => shutdownBackend())
 
   app
     .whenReady()

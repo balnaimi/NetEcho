@@ -11,6 +11,7 @@ import i18n, { i18nReady, addLocaleBundle, applyDocumentLanguage } from './i18n'
 import type { Page } from './lib/routes'
 import { AboutPage } from './pages/AboutPage'
 import { DevicesPage } from './pages/DevicesPage'
+import { GuidePage } from './pages/GuidePage'
 import { HistoryPage } from './pages/HistoryPage'
 import { ScannerPage } from './pages/ScannerPage'
 import { SettingsPage } from './pages/SettingsPage'
@@ -32,12 +33,18 @@ function Shell(): React.ReactNode {
       </a>
       <Sidebar page={page} onNavigate={setPage} />
       <div className="app-main">
-        <Topbar page={page} />
+        <Topbar page={page} onOpenGuide={() => setPage('guide')} />
         <main className="app-content" id="main-content" ref={contentRef}>
           {page === 'scan' && <ScannerPage onOpenSettings={() => setPage('settings')} />}
           {page === 'devices' && <DevicesPage onOpenScanner={() => setPage('scan')} />}
           {page === 'history' && <HistoryPage onOpenScanner={() => setPage('scan')} />}
           {page === 'settings' && <SettingsPage />}
+          {page === 'guide' && (
+            <GuidePage
+              onOpenScanner={() => setPage('scan')}
+              onOpenSettings={() => setPage('settings')}
+            />
+          )}
           {page === 'about' && <AboutPage />}
         </main>
       </div>

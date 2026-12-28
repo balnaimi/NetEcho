@@ -7,6 +7,8 @@ on:
 
 permissions:
   contents: write
+  id-token: write
+  attestations: write
 
 concurrency:
   group: release-${{ github.ref_name }}
@@ -50,6 +52,9 @@ jobs:
       - name: Build the Linux AppImage
         run: npm run package:linux
 
+      - name: Generate CycloneDX SBOM
+        run: npm run sbom
+
       - name: Verify version, extract changelog and create checksums
         run: |
           set -euo pipefail
@@ -61,6 +66,15 @@ jobs:
           test -s release-notes.md
           test -s "dist/NetEcho-${VERSION}.AppImage"
           test -s dist/SHA256SUMS.txt
+          test -s dist/sbom.cdx.json
+
+      - name: Attest build provenance
+        uses: actions/attest-build-provenance@v4
+        with:
+          subject-path: |
+            dist/NetEcho-*.AppImage
+            dist/SHA256SUMS.txt
+            dist/sbom.cdx.json
 
       - name: Publish GitHub Release
         env:
@@ -72,6 +86,7 @@ jobs:
             gh release upload "$TAG" \
               "dist/NetEcho-${VERSION}.AppImage" \
               "dist/SHA256SUMS.txt" \
+              "dist/sbom.cdx.json" \
               --clobber
             gh release edit "$TAG" \
               --title "NetEcho ${TAG}" \
@@ -81,6 +96,7 @@ jobs:
             gh release create "$TAG" \
               "dist/NetEcho-${VERSION}.AppImage" \
               "dist/SHA256SUMS.txt" \
+              "dist/sbom.cdx.json" \
               --title "NetEcho ${TAG}" \
               --notes-file release-notes.md \
               --verify-tag \
@@ -92,7 +108,9 @@ jobs:
           {
             echo "## NetEcho ${TAG}"
             echo
-            echo "Published the AppImage and SHA-256 checksum asset."
+            echo "Published the AppImage, SHA-256 checksum and CycloneDX SBOM."
+            echo
+            echo "GitHub build provenance attestations were created for all three assets."
             echo
             echo "### Release notes"
             cat release-notes.md

@@ -40,15 +40,18 @@ NetEcho is built around a small trust boundary:
 - The AppImage does not unconditionally disable Chromium's sandbox; the runtime falls back only when user namespaces are unavailable.
 - The preload bridge exposes named operations only; it does not expose `ipcRenderer`.
 - Runtime schemas validate settings, scan requests, stored history, devices, locale bundles, save requests and external URL input.
+- Vendor lookup uses the bundled OUI database and makes no network request.
+- Scheduled scans and desktop notifications run inside the local app process; there is no tray or background service.
+- Wake-on-LAN sends a standard magic packet to local broadcast addresses only when the user requests it.
 - External links are restricted to the project's GitHub repository, its Pages site and the contact address.
 - Navigation and new-window creation are blocked unless the link passes the allowlist and is opened by the system browser.
 - Production builds use a strict CSP and disable DevTools.
 - Update assets must remain inside the NetEcho GitHub repository.
 - The content guard rejects secrets, private key blocks, unexpected emails, legacy identifiers and Arabic text outside the Arabic locale file.
-- CI runs tests, type checks, a production build, an Electron smoke test, browser tests and a high-severity dependency audit.
+- CI runs tests, type checks, a production build, SBOM generation, an Electron smoke test, browser and Electron integration tests, and a high-severity dependency audit.
 
-Scan results never leave the machine except when the user explicitly exports them. Update checks contact only the public GitHub Releases API.
+Scan results never leave the machine except when the user explicitly exports them. Update checks contact only the public GitHub Releases API. Release downloads include checksums, a CycloneDX SBOM and GitHub build provenance attestations that users can verify.
 
 ## Dependencies
 
-Dependabot monitors npm and GitHub Actions. CodeQL analyzes the JavaScript and TypeScript sources. Secret scanning and push protection are enabled for the public repository. The app package contains no third-party runtime dependencies: the renderer and packaged code are built and embedded at build time. Build tooling is pinned through `package-lock.json` and audited for high-severity issues.
+Dependabot monitors npm and GitHub Actions. CodeQL analyzes the JavaScript and TypeScript sources. Secret scanning, push protection, Dependabot security updates and private vulnerability reporting are enabled for the public repository. The packaged app embeds third-party npm code and ships the `oui-data` vendor database; [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md) lists the bundled packages and license texts, and each release includes a CycloneDX SBOM. Build tooling is pinned through `package-lock.json` and audited for high-severity issues.

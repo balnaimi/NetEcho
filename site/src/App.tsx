@@ -1,6 +1,8 @@
 import {
   ArrowUpRight,
+  BadgeCheck,
   BookOpen,
+  CalendarClock,
   Check,
   CheckCircle2,
   ChevronDown,
@@ -9,9 +11,12 @@ import {
   History,
   Languages,
   MonitorSmartphone,
+  Network,
+  Power,
   Radar,
   ShieldCheck,
   Sparkles,
+  Tag,
   Terminal,
   Wifi
 } from 'lucide-react'
@@ -24,7 +29,8 @@ import {
   DOWNLOAD_URL,
   RELEASE_URL,
   RELEASES_URL,
-  REPOSITORY_URL
+  REPOSITORY_URL,
+  SBOM_URL
 } from './config'
 import { SiteFooter } from './components/SiteFooter'
 import { SiteHeader } from './components/SiteHeader'
@@ -71,7 +77,20 @@ interface FaqItem {
 
 type Phase = 'loading' | 'ready' | 'error'
 
-const FEATURE_ICONS = [Radar, Wifi, MonitorSmartphone, History, Languages, ShieldCheck]
+const FEATURE_ICONS = [
+  Radar,
+  Wifi,
+  MonitorSmartphone,
+  History,
+  Languages,
+  ShieldCheck,
+  CalendarClock,
+  Tag,
+  Network,
+  Power,
+  BadgeCheck,
+  BookOpen
+]
 
 function LoadingScreen({
   error,
@@ -121,6 +140,7 @@ function SitePage({
   const highlights = t('site.release.highlights', { returnObjects: true }) as string[]
   const faqs = t('site.faq.items', { returnObjects: true }) as FaqItem[]
   const command = t('site.download.command', { version: APP_VERSION })
+  const verifyCommand = t('site.download.verifyCommand', { version: APP_VERSION })
 
   return (
     <>
@@ -210,7 +230,9 @@ function SitePage({
                       <span className="feature-card__icon" aria-hidden="true">
                         <Icon size={20} />
                       </span>
-                      <span className="feature-card__index">0{index + 1}</span>
+                      <span className="feature-card__index">
+                        {String(index + 1).padStart(2, '0')}
+                      </span>
                     </div>
                     <span className="feature-card__tag">{feature.tag}</span>
                     <h3>{feature.title}</h3>
@@ -337,6 +359,10 @@ function SitePage({
                     {t('site.download.checksumLabel')}
                     <ArrowUpRight size={13} aria-hidden="true" />
                   </a>
+                  <a href={SBOM_URL} target="_blank" rel="noreferrer">
+                    {t('site.download.sbomLabel')}
+                    <ArrowUpRight size={13} aria-hidden="true" />
+                  </a>
                   <a href={RELEASES_URL} target="_blank" rel="noreferrer">
                     {t('site.download.allReleases')}
                     <ArrowUpRight size={13} aria-hidden="true" />
@@ -349,6 +375,15 @@ function SitePage({
                   </span>
                   <pre dir="ltr">
                     <code className="mono">{command}</code>
+                  </pre>
+                </div>
+                <div className="download-command">
+                  <span className="download-command__label">
+                    <ShieldCheck size={14} aria-hidden="true" />
+                    {t('site.download.verifyLabel')}
+                  </span>
+                  <pre dir="ltr">
+                    <code className="mono">{verifyCommand}</code>
                   </pre>
                 </div>
               </div>

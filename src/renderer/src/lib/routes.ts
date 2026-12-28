@@ -1,8 +1,8 @@
-export type Page = 'scan' | 'devices' | 'history' | 'settings' | 'about'
+export type Page = 'scan' | 'devices' | 'history' | 'settings' | 'guide' | 'about'
 
 export interface PageDefinition {
   id: Page
-  icon: 'scan' | 'devices' | 'history' | 'settings' | 'about'
+  icon: 'scan' | 'devices' | 'history' | 'settings' | 'guide' | 'about'
   labelKey: string
   titleKey: string
   subtitleKey: string
@@ -39,7 +39,15 @@ export const PRIMARY_PAGES: PageDefinition[] = [
   }
 ]
 
-export const SUPPORT_PAGE: PageDefinition = {
+export const GUIDE_PAGE: PageDefinition = {
+  id: 'guide',
+  icon: 'guide',
+  labelKey: 'nav.guide',
+  titleKey: 'topbar.guide.title',
+  subtitleKey: 'topbar.guide.subtitle'
+}
+
+export const ABOUT_PAGE: PageDefinition = {
   id: 'about',
   icon: 'about',
   labelKey: 'nav.about',
@@ -47,7 +55,9 @@ export const SUPPORT_PAGE: PageDefinition = {
   subtitleKey: 'topbar.about.subtitle'
 }
 
-export const ALL_PAGES: PageDefinition[] = [...PRIMARY_PAGES, SUPPORT_PAGE]
+export const SUPPORT_PAGES: PageDefinition[] = [GUIDE_PAGE, ABOUT_PAGE]
+
+export const ALL_PAGES: PageDefinition[] = [...PRIMARY_PAGES, ...SUPPORT_PAGES]
 
 export function pageDefinition(page: Page): PageDefinition {
   return ALL_PAGES.find((entry) => entry.id === page) ?? PRIMARY_PAGES[0]!

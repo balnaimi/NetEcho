@@ -1,4 +1,5 @@
 import {
+  CalendarClock,
   CheckCircle2,
   Download,
   FolderOpen,
@@ -14,16 +15,19 @@ import {
   TriangleAlert,
   UploadCloud
 } from 'lucide-react'
-import { useId, useMemo, useState } from 'react'
+import { useEffect, useId, useMemo, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { toast } from 'sonner'
-import { DEFAULT_SETTINGS, SCAN_LIMITS } from '../../../shared/constants'
-import type { Language, PortMode, ThemePreference } from '../../../shared/types'
+import { DEFAULT_SETTINGS, SCAN_LIMITS, SCHEDULE_INTERVALS } from '../../../shared/constants'
+import { normalizeRange, rangeErrorCode } from '../../../shared/ip'
+import type { Language, PortMode, ScheduleStatus, ThemePreference } from '../../../shared/types'
 import { Button } from '../components/Button'
 import { ChoiceGroup } from '../components/ChoiceGroup'
+import { StatusPill } from '../components/StatusPill'
 import { SwitchControl } from '../components/SwitchControl'
 import { useApp } from '../context/AppContext'
-import { formatNumber } from '../lib/format'
+import { useScan } from '../context/ScanContext'
+import { formatDateTime, formatInterval, formatNumber } from '../lib/format'
 
 type UpdateState = 'idle' | 'checking' | 'available' | 'latest' | 'failed'
 
@@ -39,6 +43,7 @@ export function SettingsPage(): React.ReactNode {
     openDataFolder,
     checkForUpdates
   } = useApp()
+  const { defaultInterface, dataRevision } = useScan()
   const [timeoutMs, setTimeoutMs] = useState(state.settings.timeoutMs)
   const [concurrency, setConcurrency] = useState(state.settings.concurrency)
   const [portMode, setPortMode] = useState<PortMode>(state.settings.portMode)
@@ -46,8 +51,23 @@ export function SettingsPage(): React.ReactNode {
   const [changingLanguage, setChangingLanguage] = useState<Language | null>(null)
   const [checking, setChecking] = useState(false)
   const [updateState, setUpdateState] = useState<UpdateState>(update ? 'available' : 'idle')
+  const [scheduleEnabled, setScheduleEnabled] = useState(state.settings.scheduleEnabled)
+  const [scheduleInterval, setScheduleInterval] = useState(state.settings.scheduleIntervalMinutes)
+  const [scheduleFrom, setScheduleFrom] = useState(
+    () => state.settings.scheduleFrom || defaultInterface?.range?.from || ''
+  )
+  const [scheduleTo, setScheduleTo] = useState(
+    () => state.settings.scheduleTo || defaultInterface?.range?.to || ''
+  )
+  const [notifyNewDevices, setNotifyNewDevices] = useState(state.settings.notifyNewDevices)
+  const [scheduleStatus, setScheduleStatus] = useState<ScheduleStatus | null>(null)
+  const [scheduleSaving, setScheduleSaving] = useState(false)
+  const [scheduleMessageKey, setScheduleMessageKey] = useState<string | null>(null)
   const timeoutId = useId()
   const concurrencyId = useId()
+  const scheduleIntervalId = useId()
+  const scheduleFromId = useId()
+  const scheduleToId = useId()
 
   const dirty = useMemo(
     () =>
@@ -67,6 +87,60 @@ export function SettingsPage(): React.ReactNode {
     ]
   )
 
+  const scheduleDirty = useMemo(
+    () =>
+      scheduleEnabled !== state.settings.scheduleEnabled ||
+      scheduleInterval !== state.settings.scheduleIntervalMinutes ||
+      scheduleFrom !== state.settings.scheduleFrom ||
+      scheduleTo !== state.settings.scheduleTo ||
+      notifyNewDevices !== state.settings.notifyNewDevices,
+    [
+      notifyNewDevices,
+      scheduleEnabled,
+      scheduleFrom,
+      scheduleInterval,
+      scheduleTo,
+      state.settings.notifyNewDevices,
+      state.settings.scheduleEnabled,
+      state.settings.scheduleFrom,
+      state.settings.scheduleIntervalMinutes,
+      state.settings.scheduleTo
+    ]
+  )
+
+  useEffect(() => {
+    let active = true
+    const load = async (): Promise<void> => {
+      try {
+        const status = await window.api.scheduleStatus()
+        if (active) setScheduleStatus(status)
+      } catch {
+        // Keep the last known status if the main process cannot answer.
+      }
+    }
+    void load()
+    return () => {
+      active = false
+    }
+  }, [
+    dataRevision,
+    state.settings.notifyNewDevices,
+    state.settings.scheduleEnabled,
+    state.settings.scheduleFrom,
+    state.settings.scheduleIntervalMinutes,
+    state.settings.scheduleTo
+  ])
+
+  useEffect(() => {
+    const timer = window.setInterval(() => {
+      void window.api
+        .scheduleStatus()
+        .then((status) => setScheduleStatus(status))
+        .catch(() => {})
+    }, 15_000)
+    return () => window.clearInterval(timer)
+  }, [])
+
   const saveScanDefaults = async (): Promise<void> => {
     const saved = await updateSettings({ timeoutMs, concurrency, portMode, resolveHostnames })
     if (saved) toast.success(t('settings.saved'))
@@ -85,6 +159,47 @@ export function SettingsPage(): React.ReactNode {
     setPortMode(DEFAULT_SETTINGS.portMode)
     setResolveHostnames(DEFAULT_SETTINGS.resolveHostnames)
     toast.success(t('settings.restored'))
+  }
+
+  const fillScheduleRange = (): void => {
+    if (!defaultInterface?.range) return
+    setScheduleFrom(defaultInterface.range.from)
+    setScheduleTo(defaultInterface.range.to)
+    setScheduleMessageKey(null)
+  }
+
+  const saveSchedule = async (): Promise<void> => {
+    const from = scheduleFrom.trim()
+    const to = scheduleTo.trim()
+    if (scheduleEnabled) {
+      if (!from || !to) {
+        setScheduleMessageKey('settings.scheduleRangeRequired')
+        return
+      }
+      try {
+        normalizeRange(from, to)
+      } catch (error) {
+        setScheduleMessageKey(`errors.${rangeErrorCode(error)}`)
+        return
+      }
+    }
+    setScheduleMessageKey(null)
+    setScheduleSaving(true)
+    try {
+      const saved = await updateSettings({
+        scheduleEnabled,
+        scheduleIntervalMinutes: scheduleInterval,
+        scheduleFrom: from,
+        scheduleTo: to,
+        notifyNewDevices
+      })
+      if (!saved) return
+      setScheduleFrom(saved.scheduleFrom)
+      setScheduleTo(saved.scheduleTo)
+      toast.success(t('settings.scheduleSaved'))
+    } finally {
+      setScheduleSaving(false)
+    }
   }
 
   const onLanguage = async (next: Language): Promise<void> => {
@@ -255,6 +370,200 @@ export function SettingsPage(): React.ReactNode {
           </Button>
           <Button variant="primary" onClick={() => void saveScanDefaults()} disabled={!dirty}>
             {t('settings.saveScan')}
+          </Button>
+        </div>
+      </section>
+
+      <section className="panel settings-card settings-card--wide">
+        <div className="settings-card__head">
+          <span className="settings-card__icon" aria-hidden="true">
+            <CalendarClock size={18} />
+          </span>
+          <div>
+            <h2 className="section-title">{t('settings.schedule')}</h2>
+            <p className="section-subtitle">{t('settings.scheduleHint')}</p>
+          </div>
+        </div>
+
+        <SwitchControl
+          checked={scheduleEnabled}
+          onCheckedChange={(checked) => {
+            setScheduleEnabled(checked)
+            setScheduleMessageKey(null)
+          }}
+          label={t('settings.scheduleEnable')}
+          description={t('settings.scheduleEnableHint')}
+          className="setting-switch"
+          disabled={scheduleSaving}
+        />
+
+        <div className="schedule-fields">
+          <div className="field">
+            <label htmlFor={scheduleIntervalId} className="field__label">
+              {t('settings.scheduleInterval')}
+            </label>
+            <select
+              id={scheduleIntervalId}
+              className="input"
+              value={scheduleInterval}
+              onChange={(event) => {
+                setScheduleInterval(Number(event.target.value))
+                setScheduleMessageKey(null)
+              }}
+              disabled={scheduleSaving}
+            >
+              {SCHEDULE_INTERVALS.map((minutes) => (
+                <option key={minutes} value={minutes}>
+                  {formatInterval(minutes, language)}
+                </option>
+              ))}
+            </select>
+          </div>
+          <div className="field">
+            <label htmlFor={scheduleFromId} className="field__label">
+              {t('settings.scheduleFrom')}
+            </label>
+            <input
+              id={scheduleFromId}
+              className="input mono"
+              value={scheduleFrom}
+              onChange={(event) => {
+                setScheduleFrom(event.target.value)
+                setScheduleMessageKey(null)
+              }}
+              disabled={scheduleSaving}
+              placeholder="192.168.1.1"
+              autoComplete="off"
+              spellCheck={false}
+            />
+          </div>
+          <div className="field">
+            <label htmlFor={scheduleToId} className="field__label">
+              {t('settings.scheduleTo')}
+            </label>
+            <input
+              id={scheduleToId}
+              className="input mono"
+              value={scheduleTo}
+              onChange={(event) => {
+                setScheduleTo(event.target.value)
+                setScheduleMessageKey(null)
+              }}
+              disabled={scheduleSaving}
+              placeholder="192.168.1.254"
+              autoComplete="off"
+              spellCheck={false}
+            />
+          </div>
+        </div>
+
+        <div className="schedule-range-hint">
+          <p className="field__hint">{t('scan.ipv6Hint')}</p>
+          <Button
+            variant="ghost"
+            size="sm"
+            onClick={fillScheduleRange}
+            disabled={!defaultInterface?.range || scheduleSaving}
+          >
+            {t('settings.scheduleUseCurrent')}
+          </Button>
+        </div>
+
+        <SwitchControl
+          checked={notifyNewDevices}
+          onCheckedChange={(checked) => {
+            setNotifyNewDevices(checked)
+            setScheduleMessageKey(null)
+          }}
+          label={t('settings.scheduleNotify')}
+          description={t('settings.scheduleNotifyHint')}
+          disabled={scheduleSaving}
+        />
+
+        <div className="schedule-status">
+          <div className="schedule-status__head">
+            <span className="setting-row__label">{t('settings.scheduleStatus')}</span>
+            {scheduleStatus && (
+              <StatusPill
+                tone={
+                  scheduleStatus.running
+                    ? 'accent'
+                    : !scheduleStatus.enabled
+                      ? 'offline'
+                      : scheduleStatus.lastError
+                        ? 'warning'
+                        : 'online'
+                }
+              >
+                {scheduleStatus.running
+                  ? t('settings.scheduleRunning')
+                  : !scheduleStatus.enabled
+                    ? t('settings.scheduleDisabled')
+                    : scheduleStatus.lastError
+                      ? t('settings.schedulePaused')
+                      : t('settings.scheduleActive')}
+              </StatusPill>
+            )}
+          </div>
+          {!scheduleStatus ? (
+            <p className="field__hint">{t('common.loading')}</p>
+          ) : !scheduleStatus.enabled ? (
+            <p className="field__hint">{t('settings.scheduleDisabledHint')}</p>
+          ) : (
+            <>
+              <dl className="schedule-status__grid">
+                <div>
+                  <dt>{t('settings.scheduleNextRun')}</dt>
+                  <dd>
+                    {scheduleStatus.running
+                      ? t('settings.scheduleRunning')
+                      : scheduleStatus.nextRunAt
+                        ? formatDateTime(scheduleStatus.nextRunAt, language)
+                        : t('settings.scheduleNotPlanned')}
+                  </dd>
+                </div>
+                <div>
+                  <dt>{t('settings.scheduleLastRun')}</dt>
+                  <dd>
+                    {scheduleStatus.lastRunAt
+                      ? formatDateTime(scheduleStatus.lastRunAt, language)
+                      : t('settings.scheduleNever')}
+                  </dd>
+                </div>
+              </dl>
+              {scheduleStatus.lastError && (
+                <div className="inline-alert inline-alert--danger" role="alert">
+                  <TriangleAlert size={16} aria-hidden="true" />
+                  <span>
+                    {t(`errors.${scheduleStatus.lastError}`, {
+                      max: formatNumber(SCAN_LIMITS.maxHosts, language)
+                    })}
+                  </span>
+                </div>
+              )}
+            </>
+          )}
+        </div>
+
+        {scheduleMessageKey && (
+          <div className="inline-alert inline-alert--danger" role="alert">
+            <TriangleAlert size={16} aria-hidden="true" />
+            <span>
+              {t(scheduleMessageKey, {
+                max: formatNumber(SCAN_LIMITS.maxHosts, language)
+              })}
+            </span>
+          </div>
+        )}
+
+        <div className="settings-card__actions">
+          <Button
+            variant="primary"
+            onClick={() => void saveSchedule()}
+            disabled={!scheduleDirty}
+            loading={scheduleSaving}
+          >
+            {t('settings.scheduleSave')}
           </Button>
         </div>
       </section>

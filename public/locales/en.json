@@ -22,7 +22,8 @@
     "devices": "Devices",
     "history": "History",
     "settings": "Settings",
-    "about": "About"
+    "about": "About",
+    "guide": "User guide"
   },
   "topbar": {
     "private": "Private by design",
@@ -45,6 +46,10 @@
     "about": {
       "title": "About NetEcho",
       "subtitle": "The idea, the principles and the details."
+    },
+    "guide": {
+      "title": "User guide",
+      "subtitle": "A quick tour of scans, devices, schedules and release checks."
     }
   },
   "common": {
@@ -99,10 +104,13 @@
     "statusCancelled": "Stopped",
     "statusError": "Needs attention",
     "interfaceError": "Network interfaces could not be read.",
-    "noInterface": "No external IPv4 interface found. Enter a custom range.",
+    "noInterface": "No usable network interface found. Enter a custom range.",
     "noRange": "No range detected",
     "refreshInterfaces": "Refresh interfaces",
-    "statsLabel": "Scan statistics"
+    "statsLabel": "Scan statistics",
+    "rangeUnavailable": "no auto range",
+    "ipv6NoAutoRange": "This IPv6 subnet is wider than the 65,536-address scan limit. Enter a narrower range.",
+    "ipv6Hint": "IPv4 and IPv6 ranges are supported. IPv6 scans are limited to 65,536 addresses and skip link-local fe80::/10 interfaces."
   },
   "stats": {
     "active": "Active devices",
@@ -120,7 +128,7 @@
     "filterAll": "All addresses",
     "filterOnline": "Online only",
     "filterLabel": "Filter results",
-    "search": "Search IP, hostname, MAC or service",
+    "search": "Search IP, hostname, MAC, vendor or service",
     "emptyTitle": "No responses yet",
     "emptyBody": "Start a scan and the devices that reply will land here.",
     "noMatches": "No addresses match this view.",
@@ -156,8 +164,21 @@
     "detected": "Detected via",
     "ports": "Open services",
     "noHostname": "No hostname resolved",
-    "noMac": "No MAC address in the ARP cache",
-    "noPorts": "No probed services answered."
+    "noMac": "No MAC address found",
+    "noPorts": "No probed services answered.",
+    "vendor": "Manufacturer",
+    "unknownVendor": "Unknown manufacturer",
+    "label": "Custom label",
+    "notes": "Notes",
+    "labelPlaceholder": "e.g. Living room printer",
+    "notesPlaceholder": "Location, owner or anything worth remembering.",
+    "identitySection": "Label, notes & power",
+    "saveMetadata": "Save device details",
+    "metadataSaved": "Device details saved.",
+    "wake": "Wake device",
+    "waking": "Sending wake packet...",
+    "wakeSent": "Wake-on-LAN packet sent.",
+    "wakeHint": "Wake-on-LAN needs a MAC address. Scan the device again so NetEcho can learn it."
   },
   "devices": {
     "sectionTitle": "Known devices",
@@ -168,7 +189,7 @@
     "seenTodayHint": "Recently active",
     "withServices": "With open services",
     "withServicesHint": "At least one port answered",
-    "search": "Search devices",
+    "search": "Search label, IP, hostname, MAC, vendor or service",
     "clear": "Clear device list",
     "clearConfirmTitle": "Clear all devices?",
     "clearConfirmBody": "This removes the cumulative device list from this computer. Scan history is not affected.",
@@ -177,7 +198,7 @@
     "emptyBody": "Run a scan and every responsive device will be kept here.",
     "startScan": "Open the scanner",
     "noMatches": "No devices match your search.",
-    "noMatchesBody": "Try a different IP, hostname, MAC or service.",
+    "noMatchesBody": "Try a different IP, label, hostname, vendor, MAC or service.",
     "lastSeen": "Last seen",
     "firstSeen": "First seen",
     "openDetails": "Open device details",
@@ -244,7 +265,30 @@
     "updateFailed": "Could not check for updates.",
     "download": "Download",
     "releaseNotes": "Release page",
-    "updateReady": "New release detected"
+    "updateReady": "New release detected",
+    "schedule": "Scheduled scans",
+    "scheduleHint": "Repeat a scan while NetEcho is open and get notified about new devices.",
+    "scheduleEnable": "Run scans on a schedule",
+    "scheduleEnableHint": "The app must stay open or minimized. There is no tray icon, autostart or background service.",
+    "scheduleInterval": "Repeat every",
+    "scheduleFrom": "First address",
+    "scheduleTo": "Last address",
+    "scheduleUseCurrent": "Use current interface range",
+    "scheduleNotify": "Notify me about new devices",
+    "scheduleNotifyHint": "A desktop notification appears when a scheduled scan finds an address that is not in the device list yet.",
+    "scheduleStatus": "Schedule status",
+    "scheduleActive": "Active",
+    "schedulePaused": "Needs attention",
+    "scheduleDisabled": "Off",
+    "scheduleRunning": "Running now",
+    "scheduleDisabledHint": "Scheduled scans are off.",
+    "scheduleNextRun": "Next scan",
+    "scheduleLastRun": "Last scheduled scan",
+    "scheduleNotPlanned": "Not scheduled yet",
+    "scheduleNever": "Never",
+    "scheduleRangeRequired": "Enter a first and last address before enabling the schedule.",
+    "scheduleSaved": "Schedule saved.",
+    "scheduleSave": "Save schedule"
   },
   "errors": {
     "INVALID_RANGE": "That IP range is not valid.",
@@ -257,7 +301,11 @@
     "LOCALE_LOAD_FAILED": "The language file could not be loaded.",
     "GENERIC": "Something went wrong.",
     "SAVE_FAILED": "The file could not be saved.",
-    "INVALID_EXTERNAL_URL": "That link is not allowed."
+    "INVALID_EXTERNAL_URL": "That link is not allowed.",
+    "FAMILY_MISMATCH": "The start and end addresses must both be IPv4 or both be IPv6.",
+    "NOT_FOUND": "That device is no longer in the device list.",
+    "NO_MAC": "This device has no MAC address, so Wake-on-LAN cannot target it.",
+    "SEND_FAILED": "The Wake-on-LAN packet could not be sent."
   },
   "toast": {
     "languageChanged": "Language changed.",
@@ -282,7 +330,7 @@
     "principlesBody": "Local-first. Private by default. No accounts, no telemetry, and no hidden network traffic.",
     "principleOne": "Your network data stays on this computer.",
     "principleTwo": "No accounts, telemetry or hidden background traffic.",
-    "principleThree": "Open source, with a reproducible build for every version.",
+    "principleThree": "Free software under the GPL, with an automated build and release for every version.",
     "details": "Details",
     "creator": "Creator",
     "contact": "Contact",
@@ -304,7 +352,7 @@
   "site": {
     "meta": {
       "title": "NetEcho — Every device leaves an echo.",
-      "description": "NetEcho is a focused local network scanner for Linux. Discover active devices with ICMP and TCP service echoes, keep a clear device inventory, and stay private by default."
+      "description": "NetEcho is a focused local network scanner for Linux with IPv6 support. Discover devices through ICMP and TCP, schedule scans, identify vendors, wake machines and keep a clear private inventory."
     },
     "nav": {
       "label": "Primary navigation",
@@ -334,17 +382,22 @@
       "source": "Source code",
       "allReleases": "All releases",
       "issues": "Report an issue",
-      "license": "MIT License",
+      "license": "GPL-3.0-or-later License",
       "security": "Security"
     },
     "hero": {
       "eyebrow": "Local network intelligence",
       "titleLine1": "Every device",
       "titleLine2": "leaves an echo.",
-      "subtitle": "NetEcho is a focused desktop scanner for your local network. It hears devices through ICMP and real service ports, then keeps a clear record of what answered.",
+      "subtitle": "NetEcho is a focused desktop scanner for your local network and IPv6. It hears devices through ICMP and real service ports, remembers each one, and can keep watch on a schedule.",
       "primary": "Download v{{version}}",
       "secondary": "Explore the source",
-      "points": ["Free and open source", "No telemetry", "English and Arabic"],
+      "points": [
+        "Free and open source",
+        "No telemetry",
+        "IPv6 ready",
+        "English and Arabic"
+      ],
       "sceneLabel": "Illustration of a live NetEcho scan finding four devices on a local network.",
       "scenePreview": "Preview",
       "sceneTopbar": "echo pulse",
@@ -361,10 +414,22 @@
     },
     "trustLabel": "NetEcho at a glance",
     "trust": [
-      { "value": "ICMP + TCP", "label": "Discovery layers" },
-      { "value": "37", "label": "Probed services" },
-      { "value": "0", "label": "Telemetry" },
-      { "value": "1", "label": "AppImage" }
+      {
+        "value": "ICMP + TCP",
+        "label": "Discovery layers"
+      },
+      {
+        "value": "37",
+        "label": "Probed services"
+      },
+      {
+        "value": "0",
+        "label": "Telemetry"
+      },
+      {
+        "value": "1",
+        "label": "AppImage"
+      }
     ],
     "features": {
       "eyebrow": "Built for the local network",
@@ -400,6 +465,36 @@
           "tag": "Privacy",
           "title": "Private by default",
           "body": "No accounts, no analytics and no telemetry. Scan data stays on your machine; only update checks contact GitHub."
+        },
+        {
+          "tag": "Automation",
+          "title": "Scans that keep watch",
+          "body": "Schedule a repeating scan and get a desktop alert when a new address answers. The schedule runs while NetEcho stays open."
+        },
+        {
+          "tag": "Identity",
+          "title": "A name for every device",
+          "body": "Look up the manufacturer locally, add your own labels and notes, and find devices by how you describe them."
+        },
+        {
+          "tag": "IPv6",
+          "title": "IPv6 without the fog",
+          "body": "Scan IPv4 and IPv6 ranges, skip link-local noise and learn MAC addresses from the local neighbor table."
+        },
+        {
+          "tag": "Power",
+          "title": "Wake it from the app",
+          "body": "Send a standard Wake-on-LAN magic packet to any known device that has a MAC address."
+        },
+        {
+          "tag": "Trust",
+          "title": "Builds you can check",
+          "body": "Every release ships with SHA-256 checksums, a CycloneDX SBOM and GitHub build provenance attestation."
+        },
+        {
+          "tag": "Guidance",
+          "title": "A guide inside the app",
+          "body": "The built-in guide covers ranges, IPv6 limits, schedules, Wake-on-LAN and how to verify a release."
         }
       ]
     },
@@ -441,7 +536,7 @@
     "download": {
       "eyebrow": "Download",
       "title": "One file. Ready when you are.",
-      "body": "NetEcho ships as a single Linux AppImage. Download, make it executable and run it. Your settings and history stay in your user folder.",
+      "body": "NetEcho ships as a single Linux AppImage. Download, make it executable and run it. Your settings and history stay in your user folder, and each release includes checksums, an SBOM and build provenance.",
       "button": "Download v{{version}}",
       "platform": "Linux x64",
       "format": "AppImage",
@@ -453,19 +548,24 @@
         "FUSE for AppImage",
         "No root privileges required"
       ],
-      "checksumLabel": "Verify the download",
-      "allReleases": "All releases"
+      "checksumLabel": "SHA-256 checksum",
+      "allReleases": "All releases",
+      "verifyLabel": "Verify this download",
+      "verifyCommand": "sha256sum -c SHA256SUMS.txt\ngh attestation verify NetEcho-{{version}}.AppImage --repo balnaimi/NetEcho",
+      "sbomLabel": "SBOM (CycloneDX)"
     },
     "release": {
       "eyebrow": "Changelog",
       "versionLabel": "Currently shipping",
-      "title": "Version {{version}}, rebuilt from the ground up.",
-      "body": "The first NetEcho release is a full rewrite: a new interface, a new engine, external locale files, and a release built for the long run.",
+      "title": "Version {{version}}: a deeper echo.",
+      "body": "Scheduled scans, local vendor lookup, custom labels, Wake-on-LAN, IPv6 and signed release metadata arrive together, along with a user guide inside the app.",
       "highlights": [
-        "New desktop interface with English as the default language",
-        "External locale files for English and Arabic",
-        "Safer scan engine with batched progress and cancellation",
-        "GitHub Pages site, automated checks and changelog releases"
+        "Scheduled scans with new-device desktop notifications while the app is open",
+        "Local OUI vendor lookup, custom device labels and notes",
+        "Wake-on-LAN for known devices that have a MAC address",
+        "IPv6 scanning with safe range limits and neighbor-table enrichment",
+        "SHA-256 checksums, CycloneDX SBOM and GitHub build provenance attestations",
+        "A built-in user guide and GPL-3.0-or-later licensing"
       ],
       "link": "Read the changelog on GitHub",
       "tag": "Release v{{version}}"
@@ -496,16 +596,28 @@
         },
         {
           "question": "Is NetEcho open source?",
-          "answer": "Yes. The source code, issues and release history are public on GitHub under the MIT License."
+          "answer": "Yes. The source code, issues and release history are public on GitHub under the GPL-3.0-or-later."
+        },
+        {
+          "question": "Do scheduled scans run when NetEcho is closed?",
+          "answer": "No. The schedule lives inside the desktop app, so NetEcho must stay open or minimized. There is no tray icon, autostart entry or background service. When a manual scan is running as the schedule fires, that scheduled run is skipped."
+        },
+        {
+          "question": "Can I scan IPv6 networks?",
+          "answer": "Yes, for global and unique-local IPv6 addresses. Link-local fe80::/10 interfaces are skipped. IPv6 ranges are capped at 65,536 addresses, so /64 subnets need a narrower start and end."
+        },
+        {
+          "question": "How do I verify a release?",
+          "answer": "Download NetEcho-<version>.AppImage, SHA256SUMS.txt and sbom.cdx.json from the release. Run sha256sum -c SHA256SUMS.txt, then gh attestation verify NetEcho-<version>.AppImage --repo balnaimi/NetEcho. The SBOM lists the components and licenses used in the build."
         }
       ]
     },
     "footer": {
-      "blurb": "A focused local network scanner for Linux. Local-first, private by default, and open source.",
+      "blurb": "A focused local network scanner for Linux. Local-first, private by default, and free software under the GPL.",
       "product": "Product",
       "project": "Project",
       "contact": "Contact",
-      "copyright": "© 2026 balnaimi. NetEcho is open source under the MIT License.",
+      "copyright": "© 2026 balnaimi. NetEcho is free software under the GNU GPL v3 or later.",
       "built": "Built with Electron, React and TypeScript.",
       "version": "Version {{version}}"
     },
@@ -551,5 +663,130 @@
     "27017": "MongoDB",
     "32400": "Plex",
     "62078": "Apple (lockd)"
+  },
+  "notifications": {
+    "newDeviceTitle": "New device found",
+    "newDevicesTitle": "New devices found",
+    "newDeviceBody": "{{device}} joined your network.",
+    "newDevicesBody": "New on your network: {{devices}}",
+    "moreDevices": "and {{count}} more"
+  },
+  "guide": {
+    "eyebrow": "User guide",
+    "title": "Get the most out of NetEcho",
+    "subtitle": "A practical walkthrough of scans, devices, schedules and release checks. Everything here works from the desktop app.",
+    "toc": "On this page",
+    "openScanner": "Open the scanner",
+    "openSchedule": "Scheduled scan settings",
+    "sections": [
+      {
+        "title": "Quick start",
+        "paragraphs": [
+          "NetEcho sends an echo across a range of local addresses and keeps the devices that answer. No account or agent is needed."
+        ],
+        "items": [
+          "Open Scanner and choose a network interface. The address range fills in automatically.",
+          "Pick Fast for a quick look or Extended to probe more services.",
+          "Select Start scan. Online devices appear as they answer; use Stop scan to cancel.",
+          "Open any row for details, or export the online results as CSV or JSON."
+        ]
+      },
+      {
+        "title": "How discovery works",
+        "paragraphs": [
+          "A device is marked online when it answers an ICMP echo or any probed TCP service. This is why a host that blocks ping can still appear.",
+          "The Fast mode checks the core services; Extended checks more ports. Increasing the timeout or concurrency can find slower devices but uses more sockets and time."
+        ],
+        "items": [
+          "Reverse DNS is optional; it can reveal hostnames but may be slow on networks without a resolver.",
+          "Scan results are saved to history and the device list as soon as a scan finishes or is stopped.",
+          "A scan covers up to 65,536 addresses. Narrow the range for large subnets."
+        ]
+      },
+      {
+        "title": "IPv6 support",
+        "paragraphs": [
+          "NetEcho scans global and unique-local IPv6 addresses as well as IPv4. Link-local fe80::/10 interfaces are skipped because they are only meaningful on a single link."
+        ],
+        "items": [
+          "Unscoped addresses only: zone IDs such as %eth0 are not supported.",
+          "IPv6 ranges are limited to 65,536 addresses, so a /64 does not fill automatically. Enter a range inside /112 or a longer prefix.",
+          "MAC addresses for IPv6 devices are read from the local neighbor table when Linux provides them; vendor lookup follows the MAC."
+        ]
+      },
+      {
+        "title": "Devices, vendors and labels",
+        "paragraphs": [
+          "The Devices page remembers every responsive address from your scans.",
+          "When a MAC address is known, NetEcho looks up the manufacturer in a local OUI database. The database ships with the app; no lookup leaves your computer."
+        ],
+        "items": [
+          "Open a device and give it a label such as \"Living room printer\".",
+          "Use notes for location, owner or login hints. Labels and notes are saved in your local device file.",
+          "Search by label, IP, hostname, MAC, vendor or service.",
+          "The vendor shown for a device without a MAC stays unknown until a scan learns one."
+        ]
+      },
+      {
+        "title": "Wake-on-LAN",
+        "paragraphs": [
+          "Wake a sleeping device from its details dialog. NetEcho sends a standard magic packet to the local broadcast addresses on UDP port 9."
+        ],
+        "items": [
+          "The device must have a known MAC address and support Wake-on-LAN in firmware or its network adapter.",
+          "Both computers should be on the same layer-2 network; routers, client isolation and some Wi-Fi networks block the packet.",
+          "A powered-off machine may need its adapter configured to wake; some laptops only wake from sleep."
+        ],
+        "note": "Wake-on-LAN cannot start a device that has no standby power or that is outside the local broadcast domain."
+      },
+      {
+        "title": "Scheduled scans and notifications",
+        "paragraphs": [
+          "Enable a schedule to repeat a scan automatically at a chosen interval. Each run updates history and the device list."
+        ],
+        "items": [
+          "NetEcho must stay open or minimized. Scheduling runs inside the app; there is no tray icon or background service, and closed apps do not scan.",
+          "Choose the interval, enter a range (or use the current interface range), then save the schedule.",
+          "Turn on new-device notifications to ask the desktop to alert you when a scheduled scan finds an address that is not in the device list yet.",
+          "If a manual scan is running when the schedule fires, that run is skipped and the next interval begins after it."
+        ],
+        "note": "Desktop notifications depend on your system's notification settings and may be muted in focus or do-not-disturb mode."
+      },
+      {
+        "title": "History, exports and privacy",
+        "paragraphs": [
+          "Settings, history and the device ledger live in the local user data folder. NetEcho has no accounts, analytics or telemetry; only update checks contact GitHub, and they send no scan data."
+        ],
+        "items": [
+          "Open History to revisit, delete or clear past scans.",
+          "Export online results as CSV or JSON from the scanner toolbar.",
+          "Use Settings → Data & privacy → Open data folder to inspect or back up your files."
+        ]
+      },
+      {
+        "title": "Releases, checksums and SBOM",
+        "paragraphs": [
+          "Every tagged release is built by GitHub Actions from the public source and published with a SHA-256 checksum and a CycloneDX software bill of materials."
+        ],
+        "items": [
+          "Verify the download with sha256sum -c SHA256SUMS.txt.",
+          "Verify the build provenance with gh attestation verify NetEcho-<version>.AppImage --repo balnaimi/NetEcho.",
+          "Download sbom.cdx.json to inspect all included components and their licenses."
+        ]
+      },
+      {
+        "title": "Troubleshooting",
+        "paragraphs": [
+          "If a scan finds nothing or misses a device, check the range, the network path and the probe settings before assuming the device is offline."
+        ],
+        "items": [
+          "No interfaces listed: confirm the computer has an active IPv4 or non-link-local IPv6 address, then refresh interfaces.",
+          "A device blocks ping: look for open TCP services instead, or choose Extended mode.",
+          "An IPv6 range will not fill: the subnet is wider than the limit; enter a narrower start and end address.",
+          "Wake-on-LAN fails: confirm the MAC, the local network and the device wake support.",
+          "No notifications: allow notifications for NetEcho in your desktop settings and check that the schedule has found a new address."
+        ]
+      }
+    ]
   }
 }

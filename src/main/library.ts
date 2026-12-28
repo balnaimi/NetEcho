@@ -21,6 +21,7 @@ export function mergeDevices(
         lastSeen: now,
         mac: result.mac || known.mac,
         hostname: result.hostname || known.hostname,
+        vendor: result.vendor || known.vendor,
         openPorts: result.openPorts
       })
     } else {
@@ -28,9 +29,12 @@ export function mergeDevices(
         ip: result.ip,
         mac: result.mac || '',
         hostname: result.hostname || '',
+        vendor: result.vendor || '',
         openPorts: result.openPorts,
         firstSeen: now,
-        lastSeen: now
+        lastSeen: now,
+        label: '',
+        notes: ''
       })
     }
   }

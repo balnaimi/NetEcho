@@ -1698,6 +1698,32 @@ select.input {
   text-underline-offset: 3px;
 }
 
+.input--textarea {
+  height: auto;
+  min-height: 84px;
+  padding: 10px 12px;
+  line-height: 1.55;
+  resize: vertical;
+}
+
+.device-editor {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.device-editor__actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: 8px;
+  margin-top: 2px;
+}
+
+.device-editor .field__hint {
+  margin: 0;
+}
+
 @media (max-width: 1220px) {
   .privacy-pill {
     display: none;

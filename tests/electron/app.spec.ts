@@ -13,7 +13,7 @@ const arabic = JSON.parse(
   readFileSync(path.join(root, 'public/locales/ar.json'), 'utf8')
 ) as Record<string, any>
 
-test('defaults to English, switches to Arabic, scans localhost and keeps local records', async () => {
+test('switches languages, scans localhost, edits devices, schedules scans and opens the guide', async () => {
   const dataRoot = mkdtempSync(path.join(os.tmpdir(), 'netecho-electron-'))
   const server = net.createServer((socket) => socket.end())
   const serverReady = await new Promise<boolean>((resolve) => {
@@ -67,6 +67,31 @@ test('defaults to English, switches to Arabic, scans localhost and keeps local r
     await page.getByRole('button', { name: english.nav.devices, exact: true }).click()
     await expect(page.locator('h1')).toHaveText(english.topbar.devices.title)
     await expect(page.locator('.data-table tbody')).toContainText('127.0.0.1')
+    const deviceRow = page.locator('.data-table tbody tr').first()
+    await deviceRow.locator('.row-link').click()
+    const deviceDialog = page.getByRole('dialog')
+    await expect(deviceDialog).toBeVisible()
+    await expect(
+      deviceDialog.getByRole('heading', { name: '127.0.0.1', exact: true })
+    ).toBeVisible()
+    await expect(
+      deviceDialog.getByRole('button', { name: english.deviceDetails.wake })
+    ).toBeDisabled()
+    await expect(deviceDialog.getByText(english.deviceDetails.wakeHint)).toBeVisible()
+    await deviceDialog.getByLabel(english.deviceDetails.label).fill('Loopback host')
+    await deviceDialog.getByLabel(english.deviceDetails.notes).fill('Test machine')
+    await deviceDialog.getByRole('button', { name: english.deviceDetails.saveMetadata }).click()
+    await expect(
+      deviceDialog.getByRole('heading', { name: 'Loopback host', exact: true })
+    ).toBeVisible()
+    await expect(
+      deviceDialog.getByRole('button', { name: english.deviceDetails.saveMetadata })
+    ).toBeDisabled()
+    await deviceDialog.getByRole('button', { name: english.common.close }).click()
+    await expect(deviceRow).toContainText('Loopback host')
+    await page.getByLabel(english.devices.search).fill('Test machine')
+    await expect(page.locator('.data-table tbody')).toContainText('Loopback host')
+    await page.getByLabel(english.devices.search).fill('')
 
     await page.getByRole('button', { name: english.nav.history, exact: true }).click()
     await expect(page.locator('h1')).toHaveText(english.topbar.history.title)
@@ -76,6 +101,33 @@ test('defaults to English, switches to Arabic, scans localhost and keeps local r
     await page.getByRole('button', { name: english.nav.settings, exact: true }).click()
     await expect(page.locator('h1')).toHaveText(english.topbar.settings.title)
     await expect(page.locator('.version-row__value')).toHaveText(`v${getVersion()}`)
+    const scheduleStatus = page.locator('.schedule-status')
+    await expect(scheduleStatus.locator('.status-pill')).toHaveText(
+      english.settings.scheduleDisabled
+    )
+    await page.getByRole('switch', { name: english.settings.scheduleEnable }).click()
+    await page.getByLabel(english.settings.scheduleInterval).selectOption('15')
+    await page.getByLabel(english.settings.scheduleFrom).fill('127.0.0.1')
+    await page.getByLabel(english.settings.scheduleTo).fill('127.0.0.1')
+    await page.getByRole('button', { name: english.settings.scheduleSave }).click()
+    await expect(scheduleStatus.locator('.status-pill')).toHaveText(english.settings.scheduleActive)
+    await expect(scheduleStatus).toContainText(english.settings.scheduleNextRun)
+    await page.getByRole('switch', { name: english.settings.scheduleEnable }).click()
+    await page.getByRole('button', { name: english.settings.scheduleSave }).click()
+    await expect(scheduleStatus.locator('.status-pill')).toHaveText(
+      english.settings.scheduleDisabled
+    )
+
+    await page.locator('.sidebar .nav-item').filter({ hasText: english.nav.guide }).click()
+    await expect(page.locator('h1')).toHaveText(english.topbar.guide.title)
+    await expect(page.locator('.guide-section')).toHaveCount(english.guide.sections.length)
+    await expect(page.locator('.guide-toc__item')).toHaveCount(english.guide.sections.length)
+    await expect(page.locator('.guide-section').first()).toContainText(
+      english.guide.sections[0].title
+    )
+    await expect(page.getByRole('button', { name: english.guide.openScanner })).toBeVisible()
+    await page.locator('.guide-toc__item').nth(1).click()
+    await expect(page.locator('#guide-section-1')).toBeInViewport()
 
     await page.getByRole('button', { name: english.nav.about, exact: true }).click()
     await expect(page.locator('h1')).toHaveText(english.topbar.about.title)

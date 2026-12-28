@@ -21,3 +21,17 @@ export function getLocalesDir(): string {
   if (existsSync(fromApp)) return fromApp
   return path.join(process.cwd(), 'public', 'locales')
 }
+
+export function getOuiDataPath(): string {
+  const override = process.env['NETECHO_OUI_PATH']
+  if (override) return override
+  if (app.isPackaged) return path.join(process.resourcesPath, 'oui.json')
+  const fromApp = path.join(app.getAppPath(), 'node_modules', 'oui-data', 'index.json')
+  if (existsSync(fromApp)) return fromApp
+  return path.join(process.cwd(), 'node_modules', 'oui-data', 'index.json')
+}
+
+export function getAppIconPath(): string {
+  if (app.isPackaged) return path.join(process.resourcesPath, 'icon.png')
+  return path.join(app.getAppPath(), 'build', 'icon.png')
+}
