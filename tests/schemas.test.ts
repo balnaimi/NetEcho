@@ -8,7 +8,7 @@ import {
 } from '../src/shared/schemas'
 
 describe('stored data migration', () => {
-  it('adds schedule defaults to settings saved by an older version', () => {
+  it('adds schedule and Simple-mode defaults to settings saved by an older version', () => {
     const parsed = settingsSchema.parse({
       language: 'en',
       theme: 'dark',
@@ -18,6 +18,7 @@ describe('stored data migration', () => {
       concurrency: 48
     })
     expect(parsed).toMatchObject({
+      uiMode: 'simple',
       scheduleEnabled: false,
       scheduleIntervalMinutes: 60,
       scheduleFrom: '',
@@ -59,13 +60,18 @@ describe('new request and result shapes', () => {
   it('accepts schedule patches and device metadata updates', () => {
     expect(
       settingsPatchSchema.parse({
+        uiMode: 'advanced',
         scheduleEnabled: true,
         scheduleIntervalMinutes: 15,
         scheduleFrom: '192.168.1.1',
         scheduleTo: '192.168.1.254',
         notifyNewDevices: false
       })
-    ).toMatchObject({ scheduleEnabled: true, scheduleIntervalMinutes: 15 })
+    ).toMatchObject({
+      uiMode: 'advanced',
+      scheduleEnabled: true,
+      scheduleIntervalMinutes: 15
+    })
     expect(
       deviceMetadataRequestSchema.parse({
         ip: '2001:db8::1',
@@ -84,5 +90,6 @@ describe('new request and result shapes', () => {
       }).success
     ).toBe(false)
     expect(settingsPatchSchema.safeParse({ unknownScheduleField: true }).success).toBe(false)
+    expect(settingsPatchSchema.safeParse({ uiMode: 'expert' }).success).toBe(false)
   })
 })

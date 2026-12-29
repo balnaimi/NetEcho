@@ -1,8 +1,9 @@
-import { useEffect, useRef, useState } from 'react'
+import { useCallback, useEffect, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Toaster } from 'sonner'
 import type { AppState, LocaleBundle } from '../../shared/types'
 import { BootScreen } from './components/BootScreen'
+import { SimpleShell } from './components/SimpleShell'
 import { Sidebar } from './components/Sidebar'
 import { Topbar } from './components/Topbar'
 import { AppProvider, useApp } from './context/AppContext'
@@ -16,9 +17,13 @@ import { HistoryPage } from './pages/HistoryPage'
 import { ScannerPage } from './pages/ScannerPage'
 import { SettingsPage } from './pages/SettingsPage'
 
-function Shell(): React.ReactNode {
-  const [page, setPage] = useState<Page>('scan')
-  const { isDark, state } = useApp()
+function Shell({
+  page,
+  onNavigate
+}: {
+  page: Page
+  onNavigate: (page: Page) => void
+}): React.ReactNode {
   const { t } = useTranslation()
   const contentRef = useRef<HTMLElement>(null)
 
@@ -31,23 +36,47 @@ function Shell(): React.ReactNode {
       <a className="skip-link" href="#main-content">
         {t('common.skipToContent')}
       </a>
-      <Sidebar page={page} onNavigate={setPage} />
+      <Sidebar page={page} onNavigate={onNavigate} />
       <div className="app-main">
-        <Topbar page={page} onOpenGuide={() => setPage('guide')} />
+        <Topbar page={page} onOpenGuide={() => onNavigate('guide')} />
         <main className="app-content" id="main-content" ref={contentRef}>
-          {page === 'scan' && <ScannerPage onOpenSettings={() => setPage('settings')} />}
-          {page === 'devices' && <DevicesPage onOpenScanner={() => setPage('scan')} />}
-          {page === 'history' && <HistoryPage onOpenScanner={() => setPage('scan')} />}
+          {page === 'scan' && <ScannerPage onOpenSettings={() => onNavigate('settings')} />}
+          {page === 'devices' && <DevicesPage onOpenScanner={() => onNavigate('scan')} />}
+          {page === 'history' && <HistoryPage onOpenScanner={() => onNavigate('scan')} />}
           {page === 'settings' && <SettingsPage />}
           {page === 'guide' && (
             <GuidePage
-              onOpenScanner={() => setPage('scan')}
-              onOpenSettings={() => setPage('settings')}
+              onOpenScanner={() => onNavigate('scan')}
+              onOpenSettings={() => onNavigate('settings')}
             />
           )}
           {page === 'about' && <AboutPage />}
         </main>
       </div>
+    </div>
+  )
+}
+
+function Workspace(): React.ReactNode {
+  const { state, isDark, updateSettings } = useApp()
+  const [page, setPage] = useState<Page>('scan')
+
+  const openAdvanced = useCallback(
+    (target: Page = 'scan'): void => {
+      setPage(target)
+      void updateSettings({ uiMode: 'advanced' })
+    },
+    [updateSettings]
+  )
+  const openGuide = useCallback((): void => openAdvanced('guide'), [openAdvanced])
+
+  return (
+    <>
+      {state.settings.uiMode === 'simple' ? (
+        <SimpleShell onOpenAdvanced={() => openAdvanced('scan')} onOpenGuide={openGuide} />
+      ) : (
+        <Shell page={page} onNavigate={setPage} />
+      )}
       <Toaster
         theme={isDark ? 'dark' : 'light'}
         position="bottom-center"
@@ -56,7 +85,7 @@ function Shell(): React.ReactNode {
         toastOptions={{ duration: 3200 }}
       />
       <span className="sr-only" data-app-version={state.version} />
-    </div>
+    </>
   )
 }
 
@@ -116,7 +145,7 @@ export default function App(): React.ReactNode {
   return (
     <AppProvider initialState={state}>
       <ScanProvider>
-        <Shell />
+        <Workspace />
       </ScanProvider>
     </AppProvider>
   )

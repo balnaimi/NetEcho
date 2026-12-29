@@ -13,6 +13,7 @@ export const APP_META = {
 
 export const SUPPORTED_LANGUAGES = ['en', 'ar'] as const
 export const THEME_PREFERENCES = ['system', 'light', 'dark'] as const
+export const UI_MODES = ['simple', 'advanced'] as const
 export const PORT_MODES = ['fast', 'full'] as const
 
 export const SCAN_LIMITS = {
@@ -28,6 +29,7 @@ export const SCHEDULE_INTERVALS = [15, 30, 60, 180, 360, 720, 1440] as const
 export const DEFAULT_SETTINGS = {
   language: 'en',
   theme: 'system',
+  uiMode: 'simple',
   portMode: 'fast',
   resolveHostnames: true,
   timeoutMs: 700,

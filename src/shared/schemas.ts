@@ -1,14 +1,22 @@
 import { z } from 'zod'
-import { SCAN_LIMITS, SUPPORTED_LANGUAGES, THEME_PREFERENCES, PORT_MODES } from './constants'
+import {
+  SCAN_LIMITS,
+  SUPPORTED_LANGUAGES,
+  THEME_PREFERENCES,
+  UI_MODES,
+  PORT_MODES
+} from './constants'
 
 export const languageSchema = z.enum(SUPPORTED_LANGUAGES)
 export const themePreferenceSchema = z.enum(THEME_PREFERENCES)
+export const uiModeSchema = z.enum(UI_MODES)
 export const portModeSchema = z.enum(PORT_MODES)
 
 export const settingsSchema = z
   .object({
     language: languageSchema,
     theme: themePreferenceSchema,
+    uiMode: uiModeSchema.default('simple'),
     portMode: portModeSchema,
     resolveHostnames: z.boolean(),
     timeoutMs: z.number().int().min(SCAN_LIMITS.minTimeoutMs).max(SCAN_LIMITS.maxTimeoutMs),
@@ -25,6 +33,7 @@ export const settingsPatchSchema = z
   .object({
     language: languageSchema.optional(),
     theme: themePreferenceSchema.optional(),
+    uiMode: uiModeSchema.optional(),
     portMode: portModeSchema.optional(),
     resolveHostnames: z.boolean().optional(),
     timeoutMs: z

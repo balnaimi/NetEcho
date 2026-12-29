@@ -9,7 +9,13 @@ import {
   type ReactNode
 } from 'react'
 import { toast } from 'sonner'
-import type { NetworkInterface, PortMode, ScanErrorCode, ScanResult } from '../../../shared/types'
+import type {
+  IpRange,
+  NetworkInterface,
+  PortMode,
+  ScanErrorCode,
+  ScanResult
+} from '../../../shared/types'
 import i18n from '../i18n'
 import { loadScanForm, saveScanForm, type InterfaceChoice } from '../lib/scanFormStorage'
 import { useApp } from './AppContext'
@@ -38,6 +44,7 @@ interface ScanContextValue {
   errorKey: string | null
   results: ScanResult[]
   progress: ScanProgressState
+  lastRange: IpRange | null
   elapsedMs: number
   dataRevision: number
   selectInterface: (choice: InterfaceChoice) => void
@@ -46,6 +53,7 @@ interface ScanContextValue {
   setPortMode: (mode: PortMode) => void
   setResolveHostnames: (value: boolean) => void
   startScan: () => Promise<void>
+  startQuickScan: () => Promise<void>
   cancelScan: () => Promise<void>
   refreshInterfaces: () => Promise<void>
   bumpDataRevision: () => void
@@ -75,6 +83,7 @@ export function ScanProvider({ children }: { children: ReactNode }): ReactNode {
   const [from, setFromValue] = useState('')
   const [to, setToValue] = useState('')
   const [results, setResults] = useState<ScanResult[]>([])
+  const [lastRange, setLastRange] = useState<IpRange | null>(null)
   const [scanning, setScanning] = useState(false)
   const [cancelling, setCancelling] = useState(false)
   const [status, setStatus] = useState<ScanStatus>('idle')
@@ -251,6 +260,70 @@ export function ScanProvider({ children }: { children: ReactNode }): ReactNode {
     return () => window.clearInterval(timer)
   }, [scanning])
 
+  const runScan = useCallback(
+    async (target: { from: string; to: string }): Promise<void> => {
+      if (scanningRef.current) return
+      const request = {
+        from: target.from.trim(),
+        to: target.to.trim(),
+        portMode: state.settings.portMode,
+        timeoutMs: state.settings.timeoutMs,
+        concurrency: state.settings.concurrency,
+        resolveHostnames: state.settings.resolveHostnames
+      }
+
+      scanningRef.current = true
+      scanIdRef.current = null
+      startedAtRef.current = Date.now()
+      setScanning(true)
+      setCancelling(false)
+      setStatus('scanning')
+      setErrorCode(null)
+      setResults([])
+      setLastRange(null)
+      setProgress({ done: 0, total: 0 })
+      setElapsedMs(0)
+
+      try {
+        const response = await window.api.startScan(request)
+        scanningRef.current = false
+        scanIdRef.current = null
+        if (response.ok) {
+          const summary = response.summary
+          setResults(summary.results)
+          setLastRange(summary.range)
+          setProgress({ done: summary.results.length, total: summary.range.count })
+          setElapsedMs(summary.durationMs)
+          setStatus(summary.cancelled ? 'cancelled' : 'complete')
+          setErrorCode(null)
+          bumpDataRevision()
+          if (summary.cancelled) toast.info(i18n.t('toast.scanCancelled'))
+          else toast.success(i18n.t('toast.scanComplete'))
+        } else {
+          setStatus('error')
+          setErrorCode(response.code)
+          toast.error(i18n.t(`errors.${response.code}`))
+        }
+      } catch {
+        scanningRef.current = false
+        scanIdRef.current = null
+        setStatus('error')
+        setErrorCode('SCAN_FAILED')
+        toast.error(i18n.t('errors.SCAN_FAILED'))
+      } finally {
+        setScanning(false)
+        setCancelling(false)
+      }
+    },
+    [
+      bumpDataRevision,
+      state.settings.concurrency,
+      state.settings.portMode,
+      state.settings.resolveHostnames,
+      state.settings.timeoutMs
+    ]
+  )
+
   const startScan = useCallback(async (): Promise<void> => {
     if (scanningRef.current) return
     if (!from.trim() || !to.trim()) {
@@ -258,65 +331,22 @@ export function ScanProvider({ children }: { children: ReactNode }): ReactNode {
       setStatus('error')
       return
     }
+    await runScan({ from, to })
+  }, [from, runScan, to])
 
-    const request = {
-      from: from.trim(),
-      to: to.trim(),
-      portMode: state.settings.portMode,
-      timeoutMs: state.settings.timeoutMs,
-      concurrency: state.settings.concurrency,
-      resolveHostnames: state.settings.resolveHostnames
-    }
-
-    scanningRef.current = true
-    scanIdRef.current = null
-    startedAtRef.current = Date.now()
-    setScanning(true)
-    setCancelling(false)
-    setStatus('scanning')
-    setErrorCode(null)
-    setResults([])
-    setProgress({ done: 0, total: 0 })
-    setElapsedMs(0)
-
-    try {
-      const response = await window.api.startScan(request)
-      scanningRef.current = false
-      scanIdRef.current = null
-      if (response.ok) {
-        const summary = response.summary
-        setResults(summary.results)
-        setProgress({ done: summary.results.length, total: summary.range.count })
-        setElapsedMs(summary.durationMs)
-        setStatus(summary.cancelled ? 'cancelled' : 'complete')
-        setErrorCode(null)
-        bumpDataRevision()
-        if (summary.cancelled) toast.info(i18n.t('toast.scanCancelled'))
-        else toast.success(i18n.t('toast.scanComplete'))
-      } else {
-        setStatus('error')
-        setErrorCode(response.code)
-        toast.error(i18n.t(`errors.${response.code}`))
-      }
-    } catch {
-      scanningRef.current = false
-      scanIdRef.current = null
+  const startQuickScan = useCallback(async (): Promise<void> => {
+    if (scanningRef.current) return
+    const range = defaultInterface?.range
+    if (!range) {
+      setErrorCode('RANGE_REQUIRED')
       setStatus('error')
-      setErrorCode('SCAN_FAILED')
-      toast.error(i18n.t('errors.SCAN_FAILED'))
-    } finally {
-      setScanning(false)
-      setCancelling(false)
+      return
     }
-  }, [
-    bumpDataRevision,
-    from,
-    state.settings.concurrency,
-    state.settings.portMode,
-    state.settings.resolveHostnames,
-    state.settings.timeoutMs,
-    to
-  ])
+    setSelectedInterface('auto')
+    setFromValue(range.from)
+    setToValue(range.to)
+    await runScan({ from: range.from, to: range.to })
+  }, [defaultInterface, runScan])
 
   const cancelScan = useCallback(async (): Promise<void> => {
     if (!scanningRef.current) return
@@ -348,6 +378,7 @@ export function ScanProvider({ children }: { children: ReactNode }): ReactNode {
       errorKey,
       results,
       progress,
+      lastRange,
       elapsedMs,
       dataRevision,
       selectInterface,
@@ -356,6 +387,7 @@ export function ScanProvider({ children }: { children: ReactNode }): ReactNode {
       setPortMode,
       setResolveHostnames,
       startScan,
+      startQuickScan,
       cancelScan,
       refreshInterfaces,
       bumpDataRevision
@@ -376,6 +408,7 @@ export function ScanProvider({ children }: { children: ReactNode }): ReactNode {
       errorKey,
       results,
       progress,
+      lastRange,
       elapsedMs,
       dataRevision,
       selectInterface,
@@ -384,6 +417,7 @@ export function ScanProvider({ children }: { children: ReactNode }): ReactNode {
       setPortMode,
       setResolveHostnames,
       startScan,
+      startQuickScan,
       cancelScan,
       refreshInterfaces,
       bumpDataRevision

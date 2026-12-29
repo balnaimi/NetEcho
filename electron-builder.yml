@@ -31,7 +31,7 @@ linux:
   syncDesktopName: true
   category: Network
   synopsis: Local network scanner
-  description: Discover active devices on local IPv4 and IPv6 networks, schedule scans, identify manufacturers and wake devices.
+  description: Scan active devices on local IPv4 and IPv6 networks in Simple or Advanced mode, schedule scans, identify manufacturers and wake devices.
   icon: build/icons
   executableName: netecho
   artifactName: NetEcho-${version}.${ext}
@@ -41,6 +41,6 @@ appImage:
   desktop:
     entry:
       Name: NetEcho
-      Comment: Local IPv4 and IPv6 scanner with schedules, labels and Wake-on-LAN.
+      Comment: Simple and Advanced local network scanner with IPv6, schedules, labels and Wake-on-LAN.
       Categories: Network;Utility;
       StartupWMClass: NetEcho

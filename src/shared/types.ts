@@ -2,6 +2,8 @@ export type Language = 'en' | 'ar'
 
 export type ThemePreference = 'system' | 'light' | 'dark'
 
+export type UiMode = 'simple' | 'advanced'
+
 export type PortMode = 'fast' | 'full'
 
 export type IpFamily = 'ipv4' | 'ipv6'
@@ -9,6 +11,7 @@ export type IpFamily = 'ipv4' | 'ipv6'
 export interface Settings {
   language: Language
   theme: ThemePreference
+  uiMode: UiMode
   portMode: PortMode
   resolveHostnames: boolean
   timeoutMs: number

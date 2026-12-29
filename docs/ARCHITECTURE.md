@@ -28,9 +28,21 @@ NetEcho is a Linux desktop application plus a static public website. Both load t
 
 The main process sets the native theme source from the persisted theme preference before opening the window. Production windows disable DevTools. In smoke-test mode the renderer reports readiness after its locale bundle has loaded and the first screen is ready to render.
 
+## Workspace modes
+
+`uiMode` is a validated settings field whose default is `simple` for new and migrated profiles. Both modes run inside the same providers so they can share one source of truth:
+
+- `App` reads the persisted mode and renders either `SimpleShell` or the sidebar-based `Shell`. Both top bars include the same `ModeSwitch`, language switch and theme control.
+- `SimpleShell` has no sidebar or navigation. `QuickScanPage` exposes one primary action and a concise list of responsive devices; it highlights the default-route range and shows no probe settings, MAC addresses, port lists, labels, history or exports.
+- `ScanContext` owns scan status, progress, results, the last scanned range and device-library changes for both modes. `startQuickScan()` reads the default-route interface range, mirrors it into the shared scan form and runs the same `scan:start` pipeline that Advanced uses.
+- `ModeSwitch` persists the choice through the settings update IPC. Changing mode does not cancel an active scan or discard results; a scan continues across shells and updates the shared device ledger and history.
+
+Simple mode hides advanced information rather than deleting it. Switching to Advanced reveals the same results, devices, history and schedules.
+
 ## Scan pipeline
 
 1. The renderer requests network interfaces. Main returns external IPv4 and non-link-local IPv6 interfaces, their CIDR ranges and the default-route interface.
+   In Simple mode, `startQuickScan()` selects the default-route interface and uses its range for this request.
 2. `scan:start` receives a narrow request and validates it with `scanRequestSchema`.
 3. `ScanService` normalizes the IP range, rejects mixed IPv4/IPv6 endpoints and ranges over 65,536 hosts, and allows only one active scan.
 4. `scanRange` runs a worker pool of host probes. Each host runs ping and a bounded number of TCP probes; probes respect an `AbortSignal`.
@@ -51,7 +63,7 @@ The scheduler runs only while the app process is alive. There is no tray icon, a
 
 Data lives in Electron's per-user application data folder:
 
-- `settings.json` — validated settings with English defaults, including schedule preferences.
+- `settings.json` — validated settings with English defaults, including the workspace mode and schedule preferences.
 - `history.json` — newest-first scan history, capped at 100 entries; only online results are stored per scan.
 - `devices.json` — cumulative device ledger, capped at 5,000 entries, updated by IP address. New fields (vendor, label, notes) default to empty strings when older files are read.
 
@@ -102,7 +114,7 @@ The renderer initializes i18next with no embedded resources. On boot it reads th
 
 ## Website
 
-`site/` is a Vite + React application with a relative base so it works on the project Pages URL. It imports the shared app metadata constants for links and versioning, loads its own fonts, and fetches translation bundles from the copied `public/locales` directory. The site has its own production CSP injection. Release cards document the new features, the download card links the checksum and SBOM assets and shows a verification command, and the FAQ explains the scheduling and IPv6 limits.
+`site/` is a Vite + React application with a relative base so it works on the project Pages URL. It imports the shared app metadata constants for links and versioning, loads its own fonts, and fetches translation bundles from the copied `public/locales` directory. The site has its own production CSP injection. Release cards document the new features, the download card links the checksum and SBOM assets and shows a verification command, and the FAQ explains the Simple/Advanced modes, scheduling and IPv6 limits.
 
 ## Release flow
 

@@ -11,6 +11,7 @@ import {
   Power,
   Radar,
   ShieldCheck,
+  Sparkles,
   Tags
 } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
@@ -25,6 +26,7 @@ interface GuideSection {
 
 const SECTION_ICONS = [
   PlayCircle,
+  Sparkles,
   Radar,
   Network,
   Tags,

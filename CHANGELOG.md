@@ -13,6 +13,16 @@ Every change to the application is released with a new version:
 
 ## [Unreleased]
 
+### Added
+
+- Simple and Advanced workspace modes. Simple mode opens by default, scans the default-route network with one press and lists only the devices that answered; Advanced keeps the full scanner, custom ranges, IPv6, schedules, device labels, history, Wake-on-LAN and exports.
+- A persisted mode switch in the top bar shared by both interfaces, with one scan state, device ledger, history and schedule across modes. Switching never cancels a scan or discards results.
+- A user-guide section, website feature and FAQ copy, refreshed documentation and bilingual screenshots covering both modes.
+
+### Changed
+
+- New profiles and settings saved by earlier versions open in Simple mode. Choose Advanced at any time; the selection is remembered between launches.
+
 ## [1.1.1] - 2026-12-29
 
 ### Fixed

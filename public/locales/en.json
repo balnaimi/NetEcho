@@ -15,6 +15,11 @@
     "dark": "Dark",
     "cycle": "Switch theme (current: {{current}})"
   },
+  "mode": {
+    "label": "Interface mode",
+    "simple": "Simple",
+    "advanced": "Advanced"
+  },
   "nav": {
     "primary": "Workspace",
     "support": "More",
@@ -49,7 +54,7 @@
     },
     "guide": {
       "title": "User guide",
-      "subtitle": "A quick tour of scans, devices, schedules and release checks."
+      "subtitle": "A quick tour of Simple and Advanced modes, scans, devices, schedules and release checks."
     }
   },
   "common": {
@@ -111,6 +116,22 @@
     "rangeUnavailable": "no auto range",
     "ipv6NoAutoRange": "This IPv6 subnet is wider than the 65,536-address scan limit. Enter a narrower range.",
     "ipv6Hint": "IPv4 and IPv6 ranges are supported. IPv6 scans are limited to 65,536 addresses and skip link-local fe80::/10 interfaces."
+  },
+  "quickScan": {
+    "eyebrow": "Simple mode",
+    "title": "Your network at a glance.",
+    "subtitle": "One press scans the network this computer is connected to and lists the devices that answer. Everything stays on this machine.",
+    "currentNetwork": "Current network",
+    "scanningNetwork": "Scanning this network",
+    "readingNetwork": "Finding your network…",
+    "noNetwork": "No network detected",
+    "noNetworkBody": "Connect this computer to a network, then try again.",
+    "start": "Quick scan",
+    "openAdvanced": "Open Advanced",
+    "devicesTitle": "Devices online",
+    "lastScan": "Last scan",
+    "noResultsTitle": "No devices answered",
+    "noResultsBody": "The scan finished without a response. Check that the devices are online and on this network, then try again."
   },
   "stats": {
     "active": "Active devices",
@@ -352,7 +373,7 @@
   "site": {
     "meta": {
       "title": "NetEcho — Every device leaves an echo.",
-      "description": "NetEcho is a focused local network scanner for Linux with IPv6 support. Discover devices through ICMP and TCP, schedule scans, identify vendors, wake machines and keep a clear private inventory."
+      "description": "NetEcho is a focused local network scanner for Linux with a one-press Simple mode and a full Advanced workspace. Discover devices through ICMP and TCP, schedule scans, identify vendors and keep a private inventory."
     },
     "nav": {
       "label": "Primary navigation",
@@ -389,7 +410,7 @@
       "eyebrow": "Local network intelligence",
       "titleLine1": "Every device",
       "titleLine2": "leaves an echo.",
-      "subtitle": "NetEcho is a focused desktop scanner for your local network and IPv6. It hears devices through ICMP and real service ports, remembers each one, and can keep watch on a schedule.",
+      "subtitle": "NetEcho is a focused desktop scanner for your local network and IPv6. Start with a one-press scan in Simple mode, then switch to Advanced for custom ranges, scheduled scans, labels and deeper details.",
       "primary": "Download v{{version}}",
       "secondary": "Explore the source",
       "points": [
@@ -442,9 +463,9 @@
           "body": "A device is online if ICMP replies or any common service port answers. Firewalled hosts no longer disappear."
         },
         {
-          "tag": "Signal",
-          "title": "Fast and extended modes",
-          "body": "Start with the core services, then widen the net when you want a deeper look."
+          "tag": "Modes",
+          "title": "Simple by default, Advanced when you need it",
+          "body": "Simple mode scans your current network with one press and lists what answered. Switch to Advanced for custom ranges, port modes, IPv6, schedules, labels, exports and full details."
         },
         {
           "tag": "Inventory",
@@ -500,16 +521,16 @@
     },
     "preview": {
       "eyebrow": "Inside the app",
-      "title": "A command center that stays out of the way.",
-      "body": "The scanner, the live pulse, the device ledger and the history live in one calm workspace. The interface stays legible in light and dark, left-to-right and right-to-left.",
+      "title": "Simple on the surface. Deep when you need it.",
+      "body": "NetEcho opens in a calm Simple view: one button scans the current network and lists the devices that answer. Advanced mode is one click away when you want the full workspace, and both modes share the same results, devices, history and schedules.",
       "bullets": [
-        "Live radar pulse with scan progress",
-        "Ping and port results in one view",
+        "One-press quick scan of the current network",
+        "Advanced workspace with radar, ports and filters",
         "Per-device detail panels",
         "Dark and light themes"
       ],
-      "caption": "NetEcho for Linux · desktop preview",
-      "imageAlt": "NetEcho desktop app showing the network scanner with live results"
+      "caption": "NetEcho Simple mode on Linux · desktop preview",
+      "imageAlt": "NetEcho desktop app in Simple mode showing a quick scan and the devices that answered"
     },
     "how": {
       "eyebrow": "How it works",
@@ -518,8 +539,8 @@
       "steps": [
         {
           "number": "01",
-          "title": "Point at a range",
-          "body": "Choose a network interface or enter a start and end address. NetEcho fills the range for you."
+          "title": "Start with one press",
+          "body": "Open NetEcho and press Quick scan. Simple mode scans the current network; switch to Advanced for a custom range or interface."
         },
         {
           "number": "02",
@@ -557,15 +578,14 @@
     "release": {
       "eyebrow": "Changelog",
       "versionLabel": "Currently shipping",
-      "title": "Version {{version}}: a deeper echo.",
-      "body": "Scheduled scans, local vendor lookup, custom labels, Wake-on-LAN, IPv6 and signed release metadata arrive together, along with a user guide inside the app.",
+      "title": "Version {{version}}: your network, your way.",
+      "body": "Simple mode arrives: one press scans the current network and lists the devices that answered. Advanced mode keeps every existing tool, both modes share one set of results, devices and history, and the switch is remembered between launches.",
       "highlights": [
-        "Scheduled scans with new-device desktop notifications while the app is open",
-        "Local OUI vendor lookup, custom device labels and notes",
-        "Wake-on-LAN for known devices that have a MAC address",
-        "IPv6 scanning with safe range limits and neighbor-table enrichment",
-        "SHA-256 checksums, CycloneDX SBOM and GitHub build provenance attestations",
-        "A built-in user guide and GPL-3.0-or-later licensing"
+        "Simple mode with a one-press scan of the current network and a concise device list",
+        "Advanced mode with the full scanner, custom ranges, IPv6, schedules, labels, Wake-on-LAN and exports",
+        "A persistent mode switch that keeps results, devices and history shared",
+        "An updated user guide and website covering both modes",
+        "SHA-256 checksums, a CycloneDX SBOM and GitHub build provenance attestations"
       ],
       "link": "Read the changelog on GitHub",
       "tag": "Release v{{version}}"
@@ -577,6 +597,10 @@
         {
           "question": "Does NetEcho send my scan results anywhere?",
           "answer": "No. Scan results, history and the device ledger stay in your local user data folder. Only update checks make a request to GitHub, and those send no scan data."
+        },
+        {
+          "question": "What is the difference between Simple and Advanced mode?",
+          "answer": "Simple mode is the default. One button scans the network this computer is connected to and shows a concise list of devices that answered. Advanced mode keeps the full workspace: custom ranges, port modes, IPv6, device labels, history, schedules, Wake-on-LAN and exports. Switch anytime from the top bar; NetEcho remembers the choice and shares results, devices and history between both modes."
         },
         {
           "question": "Why does it find devices that do not answer ping?",
@@ -674,7 +698,7 @@
   "guide": {
     "eyebrow": "User guide",
     "title": "Get the most out of NetEcho",
-    "subtitle": "A practical walkthrough of scans, devices, schedules and release checks. Everything here works from the desktop app.",
+    "subtitle": "A practical walkthrough of Simple and Advanced modes, scans, devices, schedules and release checks. Everything here works from the desktop app.",
     "toc": "On this page",
     "openScanner": "Open the scanner",
     "openSchedule": "Scheduled scan settings",
@@ -685,11 +709,24 @@
           "NetEcho sends an echo across a range of local addresses and keeps the devices that answer. No account or agent is needed."
         ],
         "items": [
-          "Open Scanner and choose a network interface. The address range fills in automatically.",
-          "Pick Fast for a quick look or Extended to probe more services.",
+          "Press Quick scan in Simple mode to check the current network, or switch to Advanced and open Scanner to choose an interface.",
+          "In Advanced, pick Fast for a quick look at core services or Extended to probe more.",
           "Select Start scan. Online devices appear as they answer; use Stop scan to cancel.",
           "Open any row for details, or export the online results as CSV or JSON."
         ]
+      },
+      {
+        "title": "Simple and Advanced modes",
+        "paragraphs": [
+          "NetEcho opens in Simple mode. One press scans the network this computer is connected to, then lists the devices that answer. Use it whenever you want a quick look at who is online.",
+          "Switch to Advanced from the control at the top of the window, or choose Open Advanced in Simple mode. Advanced keeps every tool: custom ranges, port modes, scan defaults, the device ledger, history, scheduled scans, Wake-on-LAN and exports."
+        ],
+        "items": [
+          "Simple scans the default-route interface and updates the same results you see in Advanced.",
+          "The mode switch is remembered between launches; you can move between modes at any time, even during a scan.",
+          "Your devices, labels, history and schedules are shared by both modes and never leave this computer."
+        ],
+        "note": "Simple mode hides details such as MAC addresses, port lists, labels and history. Nothing is deleted; switch to Advanced to see everything."
       },
       {
         "title": "How discovery works",

@@ -17,8 +17,7 @@ import {
   ShieldCheck,
   Sparkles,
   Tag,
-  Terminal,
-  Wifi
+  Terminal
 } from 'lucide-react'
 import { useEffect, useRef, useState } from 'react'
 import { I18nextProvider, useTranslation } from 'react-i18next'
@@ -79,7 +78,7 @@ type Phase = 'loading' | 'ready' | 'error'
 
 const FEATURE_ICONS = [
   Radar,
-  Wifi,
+  Sparkles,
   MonitorSmartphone,
   History,
   Languages,

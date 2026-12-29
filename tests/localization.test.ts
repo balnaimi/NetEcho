@@ -119,6 +119,12 @@ describe('external localization files', () => {
       expect(englishKeys[`theme.${theme}`]).toBeDefined()
       expect(arabicKeys[`theme.${theme}`]).toBeDefined()
     }
+    for (const mode of ['simple', 'advanced']) {
+      expect(englishKeys[`mode.${mode}`]).toBeDefined()
+      expect(arabicKeys[`mode.${mode}`]).toBeDefined()
+    }
+    expect(englishKeys['mode.label']).toBeDefined()
+    expect(arabicKeys['mode.label']).toBeDefined()
     for (const code of [
       'INVALID_RANGE',
       'FAMILY_MISMATCH',

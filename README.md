@@ -2,7 +2,7 @@
   <img src="public/logo-mark.svg" alt="NetEcho logo" width="76" />
   <h1>NetEcho</h1>
   <p><strong>Every device leaves an echo.</strong></p>
-  <p>A calm, focused local network scanner for Linux with IPv6, scheduled scans and a built-in guide.</p>
+  <p>A calm, focused local network scanner for Linux with Simple and Advanced modes, IPv6, scheduled scans and a built-in guide.</p>
 
   <p>
     <a href="https://github.com/balnaimi/NetEcho/actions/workflows/ci.yml"><img src="https://github.com/balnaimi/NetEcho/actions/workflows/ci.yml/badge.svg" alt="CI status" /></a>
@@ -19,13 +19,15 @@
   </p>
 </div>
 
-![NetEcho desktop application showing a completed network scan](public/screenshots/app-scanner.webp)
+![NetEcho in Simple mode after a quick scan of the local network](public/screenshots/app-home.webp)
 
 ## Why NetEcho
 
 NetEcho finds the devices that are actually awake on a local network. It looks past ICMP alone: a device is considered online when it answers a ping **or** when any of the probed TCP service ports answers. That means firewalled hosts, appliances and small services still show up.
 
-The application keeps the discovery loop simple:
+NetEcho opens in **Simple mode**: one button scans the network this computer is connected to and lists the devices that answered. Switch to **Advanced** whenever you want the full workspace. The choice is remembered, and both modes share your results, devices and history.
+
+The advanced workspace keeps the discovery loop simple:
 
 1. Choose an interface or a custom IP range.
 2. Choose Fast (12 core services) or Extended (37 services).
@@ -36,7 +38,8 @@ NetEcho is local-first. It has no accounts, analytics or telemetry. The only net
 ## Features
 
 - **Two discovery layers** — ICMP echo plus TCP connection probes, so ping-blocked hosts can still be found.
-- **Fast and Extended modes** — start with the services most likely to answer, or widen the probe list.
+- **Simple and Advanced modes** — start with a one-press scan of the current network and a concise device list, then switch to the full workspace for custom ranges, IPv6, schedules, labels or exports.
+- **Fast and Extended port modes** — start with the services most likely to answer, or widen the probe list.
 - **Bounded concurrency** — host and port probes run in parallel without opening an unbounded number of sockets.
 - **Cancellation and batching** — stop a long scan promptly and receive results in progress batches.
 - **Device enrichment** — ARP and IPv6 neighbor-table MAC addresses, local vendor lookup and optional reverse DNS hostnames.
@@ -50,14 +53,22 @@ NetEcho is local-first. It has no accounts, analytics or telemetry. The only net
 - **Scan history** — completed and interrupted scans stay on the machine and can be reviewed or removed.
 - **CSV and JSON export** — save a file through the native dialog or copy CSV to the clipboard.
 - **External localization** — English is the default. Arabic is loaded at runtime from `public/locales/ar.json` and switches the interface to RTL.
-- **A built-in user guide** — an English and Arabic guide inside the app covers scanning, IPv6 limits, labels, Wake-on-LAN, schedules and release verification.
+- **A built-in user guide** — an English and Arabic guide inside the app covers Simple and Advanced modes, scanning, IPv6 limits, labels, Wake-on-LAN, schedules and release verification.
 - **Verifiable releases** — every release publishes SHA-256 checksums, a CycloneDX SBOM and GitHub build provenance attestations.
 - **Light, dark and system themes** — persisted in the main process.
 - **A public website** — GitHub Pages with product tour, download links, changelog highlights, FAQ, dark/light themes and an English/Arabic switch.
 
-![NetEcho showing filtered online results](public/screenshots/app-home.webp)
+![NetEcho in Advanced mode showing the scanner, live pulse and statistics](public/screenshots/app-scanner.webp)
 
 > Screenshots use synthetic lab addresses and open ports. No personal network data is included.
+
+## Simple and Advanced modes
+
+NetEcho opens in **Simple mode**, the default for new and migrated profiles. It scans the default-route interface with one press and lists only the devices that answered, with their hostname, vendor and IP address. There is no range picker, port mode, history or detail panel to configure.
+
+Switch with the control at the top of the window or with **Open Advanced**. **Advanced mode** is the complete workspace: custom ranges and interfaces, Fast and Extended port modes, scan defaults, IPv6, device labels and notes, the device ledger, history, scheduled scans, Wake-on-LAN and CSV/JSON exports.
+
+The mode is remembered between launches. Both modes share one scan state, device ledger, history and schedule, so switching never cancels a scan or discards results. Simple mode hides MAC addresses, port lists, labels and history; nothing is deleted, and Advanced shows everything.
 
 ## Download
 
@@ -112,7 +123,7 @@ The scan engine caps the total range at 65,536 addresses, defaults to 48 concurr
 
 ## User guide
 
-The desktop app includes a bilingual guide, available from the More section of the sidebar or the book icon in the top bar. It walks through scan ranges and modes, IPv6 limits, labels, vendor lookup, Wake-on-LAN, schedules and notification behavior, privacy and release verification.
+The desktop app includes a bilingual guide, available from the More section of the sidebar or the book icon in the top bar. It walks through Simple and Advanced modes, scan ranges, IPv6 limits, labels, vendor lookup, Wake-on-LAN, schedules and notification behavior, privacy and release verification.
 
 ![NetEcho user guide](public/screenshots/app-guide.webp)
 
@@ -182,7 +193,7 @@ src/
   main/        Electron main process, scan service, scheduler, OUI lookup, Wake-on-LAN, storage, updates, security
   preload/     contextBridge API exposed to the renderer
   shared/      shared types, constants, IPv4/IPv6 helpers and Zod schemas
-  renderer/    React 19 interface
+  renderer/    React 19 interface with Simple and Advanced workspaces
 site/          Vite + React product website
 public/
   locales/     external English and Arabic locale files
@@ -197,7 +208,7 @@ See [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) for the detailed design.
 
 ## Testing and quality
 
-The test suite covers IPv4/IPv6 math and CIDR handling, concurrency helpers, local sockets and ping, scanning result shapes, cancellation, port lists, device merging, history limits, local OUI lookup, Wake-on-LAN packets, scan outcome persistence, scheduled scan timing and notifications, settings and device schema migration, external URL policy, update parsing, locale parity, translation-key coverage, export formatting and saved scan forms. The website Playwright suite verifies the English default, external Arabic load, RTL layout, theme switch, mobile menu, horizontal overflow, SBOM and license links. The Electron Playwright suite verifies startup, language switching, a localhost scan, device labels and notes, schedule settings, guide navigation and local records.
+The test suite covers IPv4/IPv6 math and CIDR handling, concurrency helpers, local sockets and ping, scanning result shapes, cancellation, port lists, device merging, history limits, local OUI lookup, Wake-on-LAN packets, scan outcome persistence, scheduled scan timing and notifications, settings and device schema migration, external URL policy, update parsing, locale parity, translation-key coverage, export formatting and saved scan forms. The website Playwright suite verifies the English default, external Arabic load, RTL layout, theme switch, mobile menu, horizontal overflow, SBOM and license links. The Electron Playwright suite verifies the Simple default, language switching, a quick scan against a stubbed loopback interface, shared results in Advanced, switching modes during a running scan, mode persistence across restarts, a localhost scan, device labels and notes, schedule settings, guide navigation and local records.
 
 CI runs linting, formatting, four TypeScript projects, Vitest with coverage thresholds, the content guard, a production build, SBOM generation, Electron smoke, browser and Electron integration tests, plus a high-severity dependency audit. Release tags rerun the checks and browser tests before packaging, SBOM generation, build-provenance attestation and publication.
 

@@ -26,13 +26,13 @@ import { EmptyState } from '../components/EmptyState'
 import { ExportMenu } from '../components/ExportMenu'
 import { Pagination } from '../components/Pagination'
 import { PortChips } from '../components/PortChips'
+import { ScanPulseCard } from '../components/ScanPulseCard'
 import { SearchField } from '../components/SearchField'
 import { StatCard } from '../components/StatCard'
 import { StatusPill } from '../components/StatusPill'
 import { SwitchControl } from '../components/SwitchControl'
 import { useApp } from '../context/AppContext'
 import { useScan } from '../context/ScanContext'
-import { cn } from '../lib/cn'
 import { resultsToCsv, resultsToJson, scanFileName } from '../lib/export'
 import { compareIpAddresses, formatClock, formatNumber, matchesResult } from '../lib/format'
 
@@ -113,23 +113,10 @@ export function ScannerPage({ onOpenSettings }: { onOpenSettings: () => void }):
 
   const scannedCount =
     scanning || status === 'complete' || status === 'cancelled' ? progress.done : results.length
-  const percent =
-    progress.total > 0 ? Math.min(100, Math.round((progress.done / progress.total) * 100)) : 0
   const openPortCount = useMemo(
     () => onlineResults.reduce((total, result) => total + result.openPorts.length, 0),
     [onlineResults]
   )
-
-  const statusLabel =
-    status === 'scanning'
-      ? t('scan.statusScanning')
-      : status === 'complete'
-        ? t('scan.statusComplete')
-        : status === 'cancelled'
-          ? t('scan.statusCancelled')
-          : status === 'error'
-            ? t('scan.statusError')
-            : t('scan.statusIdle')
 
   const interfaceOptions = [
     { value: 'auto', label: t('scan.interfaceAuto') },
@@ -256,48 +243,12 @@ export function ScannerPage({ onOpenSettings }: { onOpenSettings: () => void }):
           </p>
         </div>
 
-        <div className={cn('pulse-card', scanning && 'pulse-card--active')}>
-          <div className="pulse-card__top">
-            <span className="pulse-card__label">{t('scan.pulseTitle')}</span>
-            <span className="pulse-card__elapsed">
-              <Clock3 size={13} aria-hidden="true" />
-              {formatClock(elapsedMs)}
-            </span>
-          </div>
-          <div
-            className={cn(
-              'radar',
-              scanning && 'radar--active',
-              status === 'complete' && 'radar--complete'
-            )}
-            aria-hidden="true"
-          >
-            <span className="radar__ring radar__ring--1" />
-            <span className="radar__ring radar__ring--2" />
-            <span className="radar__ring radar__ring--3" />
-            <span className="radar__ring radar__ring--4" />
-            <span className="radar__sweep" />
-            <span className="radar__core" />
-            <span className="radar__center">
-              <span className="radar__percent">{percent}%</span>
-              <span className="radar__status">{statusLabel}</span>
-            </span>
-          </div>
-          <div className="pulse-card__progress" aria-live="polite">
-            <div className="progress-track">
-              <div className="progress-track__fill" style={{ width: `${percent}%` }} />
-            </div>
-            <div className="pulse-card__progress-copy">
-              <span>
-                {t('scan.progress', {
-                  done: formatNumber(progress.done, language),
-                  total: formatNumber(progress.total, language)
-                })}
-              </span>
-              <span className="pulse-card__hint">{statusLabel}</span>
-            </div>
-          </div>
-        </div>
+        <ScanPulseCard
+          scanning={scanning}
+          status={status}
+          elapsedMs={elapsedMs}
+          progress={progress}
+        />
 
         <div className="scan-form">
           <div className="scan-form__row">
