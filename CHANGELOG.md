@@ -13,6 +13,8 @@ Every change to the application is released with a new version:
 
 ## [Unreleased]
 
+## [1.2.2] - 2026-12-29
+
 ### Changed
 
 - Clarified the project's purpose on the website and in the README: NetEcho is built for the author's own needs, shared so others can see how it was made or learn from it, and is not intended to cover everyone's requirements.
@@ -91,9 +93,10 @@ Every change to the application is released with a new version:
 - IPC input is validated with Zod schemas; locale loading is limited to whitelisted language files.
 - The default production package excludes development dependencies, source files, tests and local tooling state.
 
-[Unreleased]: https://github.com/balnaimi/NetEcho/compare/v1.2.1...HEAD
+[Unreleased]: https://github.com/balnaimi/NetEcho/compare/v1.2.2...HEAD
 [1.0.0]: https://github.com/balnaimi/NetEcho/releases/tag/v1.0.0
 [1.1.0]: https://github.com/balnaimi/NetEcho/releases/tag/v1.1.0
 [1.1.1]: https://github.com/balnaimi/NetEcho/releases/tag/v1.1.1
 [1.2.0]: https://github.com/balnaimi/NetEcho/releases/tag/v1.2.0
 [1.2.1]: https://github.com/balnaimi/NetEcho/releases/tag/v1.2.1
+[1.2.2]: https://github.com/balnaimi/NetEcho/releases/tag/v1.2.2
