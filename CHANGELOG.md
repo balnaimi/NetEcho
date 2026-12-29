@@ -13,6 +13,10 @@ Every change to the application is released with a new version:
 
 ## [Unreleased]
 
+### Added
+
+- A statement on the website and in the README that NetEcho is a personal project for personal use and learning.
+
 ## [1.2.0] - 2026-12-29
 
 ### Added

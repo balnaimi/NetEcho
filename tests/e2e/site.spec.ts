@@ -42,6 +42,8 @@ test('defaults to English and loads only the English locale', async ({ page }) =
   await expect(page.locator('html')).toHaveAttribute('dir', 'ltr')
   await expect(page.locator('h1')).toContainText(english.site.hero.titleLine1)
   await expect(page).toHaveTitle(english.site.meta.title)
+  await expect(page.locator('.hero__personal')).toContainText(english.site.hero.personal)
+  await expect(page.locator('.site-footer__brand p')).toContainText(english.site.footer.blurb)
   await expect(page.locator('.site-language-switch button', { hasText: 'EN' })).toHaveAttribute(
     'aria-pressed',
     'true'
@@ -88,6 +90,8 @@ test('switches to the external Arabic locale and right-to-left layout', async ({
   await expect(page.locator('html')).toHaveAttribute('lang', 'ar')
   await expect(page.locator('h1')).toContainText(arabic.site.hero.titleLine1)
   await expect(page.locator('h1')).toContainText(arabic.site.hero.titleLine2)
+  await expect(page.locator('.hero__personal')).toContainText(arabic.site.hero.personal)
+  await expect(page.locator('.site-footer__brand p')).toContainText(arabic.site.footer.blurb)
   await expect(page).toHaveTitle(arabic.site.meta.title)
   await expect(page.locator('meta[name="description"]')).toHaveAttribute(
     'content',

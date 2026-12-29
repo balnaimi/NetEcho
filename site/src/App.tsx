@@ -8,6 +8,7 @@ import {
   ChevronDown,
   Download,
   FileArchive,
+  GraduationCap,
   History,
   Languages,
   MonitorSmartphone,
@@ -169,6 +170,10 @@ function SitePage({
                 <span className="gradient-text">{t('site.hero.titleLine2')}</span>
               </h1>
               <p className="hero__subtitle">{t('site.hero.subtitle')}</p>
+              <p className="hero__personal">
+                <GraduationCap size={14} aria-hidden="true" />
+                {t('site.hero.personal')}
+              </p>
               <div className="hero__actions">
                 <a className="cta cta--primary cta--large" href={DOWNLOAD_URL}>
                   <Download size={18} aria-hidden="true" />
