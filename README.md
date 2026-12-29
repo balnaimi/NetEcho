@@ -3,7 +3,7 @@
   <h1>NetEcho</h1>
   <p><strong>Every device leaves an echo.</strong></p>
   <p>A calm, focused local network scanner for Linux with Simple and Advanced modes, IPv6, scheduled scans and a built-in guide.</p>
-  <p><strong>A personal project for personal use and learning.</strong></p>
+  <p><strong>Built for my own needs, shared so others can learn from it.</strong></p>
 
   <p>
     <a href="https://github.com/balnaimi/NetEcho/actions/workflows/ci.yml"><img src="https://github.com/balnaimi/NetEcho/actions/workflows/ci.yml/badge.svg" alt="CI status" /></a>
@@ -21,6 +21,10 @@
 </div>
 
 ![NetEcho in Simple mode after a quick scan of the local network](public/screenshots/app-home.webp)
+
+## A personal project
+
+I built NetEcho for myself, around my own requirements and needs. I don't know everyone else's needs, so it is not a general-purpose product and does not try to cover them all. I shared it so other people can see how I made it or learn from it; my goal is simply to learn and make something for myself.
 
 ## Why NetEcho
 
@@ -245,7 +249,7 @@ Created by **balnaimi** — [bghub@balnaimi.com](mailto:bghub@balnaimi.com).
 
 ## License
 
-NetEcho is a personal project made for personal use and learning. It is free software licensed under the GNU General Public License v3.0 or later (GPL-3.0-or-later). The project copyright and "or later" notice are in [NOTICE.md](NOTICE.md); the complete license text is in [LICENSE](LICENSE). You may redistribute it and/or modify it under those terms.
+NetEcho is a personal project built for my own needs. It is free software licensed under the GNU General Public License v3.0 or later (GPL-3.0-or-later). The project copyright and "or later" notice are in [NOTICE.md](NOTICE.md); the complete license text is in [LICENSE](LICENSE). You may redistribute it and/or modify it under those terms.
 
 Third-party components distributed with the application and website are listed in [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md), including the BSD-2-Clause license for the bundled OUI vendor data. The complete source code is available at [github.com/balnaimi/NetEcho](https://github.com/balnaimi/NetEcho).
 

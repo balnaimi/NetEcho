@@ -13,6 +13,10 @@ Every change to the application is released with a new version:
 
 ## [Unreleased]
 
+### Changed
+
+- Clarified the project's purpose on the website and in the README: NetEcho is built for the author's own needs, shared so others can see how it was made or learn from it, and is not intended to cover everyone's requirements.
+
 ## [1.2.1] - 2026-12-29
 
 ### Added

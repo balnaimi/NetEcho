@@ -411,7 +411,7 @@
       "titleLine1": "Every device",
       "titleLine2": "leaves an echo.",
       "subtitle": "NetEcho is a focused desktop scanner for your local network and IPv6. Start with a one-press scan in Simple mode, then switch to Advanced for custom ranges, scheduled scans, labels and deeper details.",
-      "personal": "Personal project for personal use and learning.",
+      "personal": "Built for my own needs. Shared so others can learn from it.",
       "primary": "Download v{{version}}",
       "secondary": "Explore the source",
       "points": [
@@ -624,8 +624,8 @@
           "answer": "Yes. The source code, issues and release history are public on GitHub under the GPL-3.0-or-later."
         },
         {
-          "question": "What is NetEcho intended for?",
-          "answer": "NetEcho is a personal project built for personal use and learning. It is shared as open-source software under GPL-3.0-or-later and comes with no warranty."
+          "question": "Why was NetEcho built?",
+          "answer": "I built NetEcho for myself, around my own requirements and needs. I don't know everyone else's needs, so it is not a general-purpose product and does not try to cover them all. I shared it so other people can see how I made it or learn from it; my goal is simply to learn and make something for myself."
         },
         {
           "question": "Do scheduled scans run when NetEcho is closed?",
@@ -642,7 +642,7 @@
       ]
     },
     "footer": {
-      "blurb": "A personal project for personal use and learning. A focused local network scanner for Linux, local-first, private by default and free software under the GPL.",
+      "blurb": "A local network scanner built for my own needs, shared so others can see how I made it or learn from it.",
       "product": "Product",
       "project": "Project",
       "contact": "Contact",
