@@ -13,6 +13,10 @@ Every change to the application is released with a new version:
 
 ## [Unreleased]
 
+### Fixed
+
+- The website's hero radar sweep now rotates around the center of the rings instead of drifting outside them.
+
 ## [1.2.2] - 2026-12-29
 
 ### Changed

@@ -895,7 +895,7 @@ img {
     transparent 100%
   );
   transform: translate(-50%, -50%);
-  animation: spin 14s linear infinite;
+  animation: scene-sweep-spin 14s linear infinite;
   pointer-events: none;
 }
 
@@ -1833,6 +1833,15 @@ img {
 @keyframes spin {
   to {
     transform: rotate(360deg);
+  }
+}
+
+@keyframes scene-sweep-spin {
+  from {
+    transform: translate(-50%, -50%) rotate(0deg);
+  }
+  to {
+    transform: translate(-50%, -50%) rotate(360deg);
   }
 }
 

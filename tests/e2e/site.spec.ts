@@ -128,6 +128,49 @@ test('toggles theme, opens the mobile menu, and avoids horizontal overflow', asy
   await expect(page.locator('.mobile-drawer')).toHaveCount(0)
 })
 
+test('keeps the hero radar sweep centered while it spins', async ({ page }) => {
+  await page.goto('/')
+  await page.waitForSelector('.scene-sweep')
+  const measurements = await page.evaluate(() => {
+    const sweep = document.querySelector<HTMLElement>('.scene-sweep')
+    const rings = document.querySelector<HTMLElement>('.scene-rings')
+    const animation = sweep?.getAnimations()[0]
+    if (!sweep || !rings || !animation) return []
+    animation.pause()
+    const centerOf = (element: HTMLElement): [number, number] => {
+      const rect = element.getBoundingClientRect()
+      return [rect.left + rect.width / 2, rect.top + rect.height / 2]
+    }
+    const ringsCenter = centerOf(rings)
+    return [0, 3500, 7000, 10500].map((time) => {
+      animation.currentTime = time
+      const sweepCenter = centerOf(sweep)
+      return {
+        time,
+        offsetX: Math.abs(sweepCenter[0] - ringsCenter[0]),
+        offsetY: Math.abs(sweepCenter[1] - ringsCenter[1]),
+        transform: getComputedStyle(sweep).transform
+      }
+    })
+  })
+
+  expect(measurements.length).toBeGreaterThan(0)
+  for (const sample of measurements) {
+    expect(sample.offsetX, `x offset at ${sample.time}ms`).toBeLessThan(1)
+    expect(sample.offsetY, `y offset at ${sample.time}ms`).toBeLessThan(1)
+  }
+
+  const quarterTurn = measurements.find((sample) => sample.time === 3500)
+  const matrix = quarterTurn?.transform.match(/matrix\(([^)]+)\)/)?.[1]
+  const values = (matrix ?? '').split(',').map(Number)
+  const a = values[0] ?? 0
+  const b = values[1] ?? 0
+  const c = values[2] ?? 0
+  expect(Math.abs(a)).toBeLessThan(0.5)
+  expect(Math.abs(b)).toBeGreaterThan(0.5)
+  expect(Math.abs(c)).toBeGreaterThan(0.5)
+})
+
 test('exposes accessible landmarks, anchors and metadata', async ({ page }) => {
   await page.goto('/')
   await expect(page.locator('.skip-link')).toHaveAttribute('href', '#main')
